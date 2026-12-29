@@ -2,6 +2,7 @@
 
 **Dual-Phase Hybrid Active-Dendrite Language Models with 4× Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, Zero-Backprop Continual Adaptation, and 55 Lean 4 Proofs**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25738856.svg)](https://doi.org/10.5281/zenodo.25738856)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0D5C5C.svg)](LICENSE)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean_4.36.0-55_Theorems_%7C_0_sorry-5B2C6F.svg)](lean/)
 [![PyTorch Tests](https://img.shields.io/badge/PyTorch_Tests-11%2F11_Passed-196F3D.svg)](tests/test_glypton_dendron_h2.py)
@@ -104,6 +105,7 @@ See [`CITATION.cff`](CITATION.cff) or cite:
   title        = {Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation},
   year         = {2026},
   publisher    = {Zenodo},
-  url          = {https://github.com/luisagreda-aidev/glypton-dendron-h2}
+  doi          = {10.5281/zenodo.25738856},
+  url          = {https://doi.org/10.5281/zenodo.25738856}
 }
 ```
