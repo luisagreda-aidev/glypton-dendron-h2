@@ -1,0 +1,30 @@
+Compiler: Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Module: HybridKVCacheScaling.lean
+ExitCode: 0
+DeclaredTheorems: 17
+PrintedAxiomAudits: 17
+NegativeControlsRejected: 2/2
+ZeroSorry: True | ZeroNativeDecide: True | ZeroClassicalChoice: True | ZeroWarnings: True
+
+--- LEAN KERNEL OUTPUT ---
+'HybridKVCacheScaling.layer_partition_complete' does not depend on any axioms
+'HybridKVCacheScaling.dendron_head_dim_exact' does not depend on any axioms
+'HybridKVCacheScaling.kv_bytes_per_tok_transformer' does not depend on any axioms
+'HybridKVCacheScaling.kv_bytes_per_tok_dendron' does not depend on any axioms
+'HybridKVCacheScaling.o1_state_bytes_exact' does not depend on any axioms
+'HybridKVCacheScaling.kv_ratio_exact_quarter' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.kv_strictly_smaller' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.recurrent_state_is_O1' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.total_state_strictly_smaller_above_crossover' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.crossover_threshold_tight_at_72' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.total_state_over_2x_smaller' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.total_state_over_3x_smaller' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.total_state_below_27pct_at_4k' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.batch_memory_savings_scales' depends on axioms: [propext, Quot.sound]
+'HybridKVCacheScaling.ffn_parity_restored_v3' does not depend on any axioms
+'HybridKVCacheScaling.powNat_mono_base' does not depend on any axioms
+'HybridKVCacheScaling.nmda_dominates_ampa_retention' depends on axioms: [propext, Quot.sound]
+
+--- NEGATIVE CONTROLS ---
+[REJECTED exit=1] NegControl_HybridKVCacheScaling_1.lean: C:\Users\luisa\.gemini\antigravity\scratch\glypton-dendron-h2\lean\NegControl_HybridKVCacheScaling_1.lean:10:2: error: omega could not prove the goal:
+[REJECTED exit=1] NegControl_HybridKVCacheScaling_2.lean: C:\Users\luisa\.gemini\antigravity\scratch\glypton-dendron-h2\lean\NegControl_HybridKVCacheScaling_2.lean:7:2: error: Tactic `decide` proved that the proposition

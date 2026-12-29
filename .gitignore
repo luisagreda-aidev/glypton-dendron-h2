@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.olean
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+.pytest_cache/
+*.zip
+dist/
+build/
+*.egg-info/

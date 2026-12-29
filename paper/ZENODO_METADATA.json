@@ -1,0 +1,51 @@
+{
+  "title": "Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-29",
+  "creators": [
+    {
+      "name": "Agreda Gonzalez, Luis Eduardo",
+      "affiliation": "Independent Researcher, Caracas, Venezuela",
+      "orcid": "0009-0005-0761-9337"
+    }
+  ],
+  "description": "We introduce Glypton-Dendron-H2 v3, a dual-phase hybrid active-dendrite language model (25.53M parameters, 6 DendronM2+SwiGLU layers with negative-eigenvalue Gated DeltaNet memory and non-monotonic dCaAP activations interleaved with 2 Global Attention layers, exact 0.25x KV-cache vs. iso-parameter Transformer-25M) paired with a strictly zero-backprop, SHA-256 base-immutable Phase-2 continual learning bank. After establishing the Local Temporal-Credit Wall in pure-Rust online benchmarks (e-prop and UORO flatlining at 0.0% on long-gap associative retrieval vs. 55.5%/53.0% under BPTT), we evaluate frozen 85M and 180M from-scratch checkpoints once on completely untouched sealed test benchmarks (3,500 Mara/Nilo v2 pairs with 0% entity overlap + 3 full Spanish test corpora). Scaling from 85M to 180M tokens produces a decisive architectural crossover: Transformer-25M stagnates (37.02% -> 36.65%) while Dendron-H2 v3 surges +9.30 pp (33.32% -> 42.62%), outperforming Transformer-25M across sealed wiki_test (-0.0219 bpb), overall MN_sum (+5.97 pp, exact McNemar p=2.39e-11), MN_qa (+5.88 pp, p=1.29e-22), state updates (+30.00 pp, p=1.20e-12), identity/roles (+14.80 pp, p=3.92e-16), in-context learning (2.64x, p=2.94e-3), d64/d256 (+5.4/+5.2 pp), and d1024 (15.2% vs. 3.6%, 4.22x, p=4.33e-12), while acquiring four new domains with 0-BP and +0.0019 bpb sealed wiki_test drift. Core mathematical properties are machine-verified in 55 standalone Lean 4.36.0 theorems (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 6/6 negative controls rejected). Bilingual English and Spanish monographs, source code, audited JSON ledgers, and vector figures are included.",
+  "access_right": "open",
+  "license": "mit",
+  "version": "1.0.0",
+  "language": "eng",
+  "keywords": [
+    "active dendrites",
+    "hybrid language models",
+    "gated deltanet",
+    "negative eigenvalues",
+    "kv-cache compression",
+    "continual learning",
+    "zero backpropagation",
+    "lean 4 formal verification",
+    "spanish language modeling",
+    "counterfactual evaluation",
+    "mcnemar test",
+    "dCaAP",
+    "muon optimizer",
+    "glypton"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/luisagreda-aidev/glypton-dendron-h2",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25709170",
+      "relation": "continues",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25706322",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

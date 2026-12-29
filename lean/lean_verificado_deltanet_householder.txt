@@ -1,0 +1,36 @@
+Compiler: Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Module: DeltaNetHouseholder.lean
+ExitCode: 0
+DeclaredTheorems: 23
+PrintedAxiomAudits: 23
+NegativeControlsRejected: 2/2
+ZeroSorry: True | ZeroNativeDecide: True | ZeroClassicalChoice: True | ZeroWarnings: True
+
+--- LEAN KERNEL OUTPUT ---
+'DeltaNetHouseholder.dot_comm' depends on axioms: [propext]
+'DeltaNetHouseholder.int_sq_nonneg' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.normSq_nonneg' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.dot_vscale_left' depends on axioms: [propext]
+'DeltaNetHouseholder.dot_vscale_right' depends on axioms: [propext]
+'DeltaNetHouseholder.normSq_vscale' depends on axioms: [propext]
+'DeltaNetHouseholder.dot_vsub_left' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.dot_vsub_right' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.vscale_length' depends on axioms: [propext]
+'DeltaNetHouseholder.normSq_vsub' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.deltaOp_normSq_identity' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.householder_contraction_beta_in_0_2' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.gated_deltanet_decay_contraction' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.gated_deltanet_unit_bound' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.vsub_vscale_same' depends on axioms: [propext]
+'DeltaNetHouseholder.deltaOp_eigenvector_key' depends on axioms: [propext]
+'DeltaNetHouseholder.deltaOp_preserves_orthogonal' depends on axioms: [propext]
+'DeltaNetHouseholder.householder_sign_flip_beta_in_1_2' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.beta_gt_2_amplifies_along_key' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.wy_forward_solve3_exact' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.wy_forward_solve3_unique' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.wy_step_exact_residual' depends on axioms: [propext, Quot.sound]
+'DeltaNetHouseholder.wy_step_unique' depends on axioms: [propext, Quot.sound]
+
+--- NEGATIVE CONTROLS ---
+[REJECTED exit=1] NegControl_DeltaNetHouseholder_1.lean: C:\Users\luisa\.gemini\antigravity\scratch\glypton-dendron-h2\lean\NegControl_DeltaNetHouseholder_1.lean:7:2: error: Tactic `decide` proved that the proposition
+[REJECTED exit=1] NegControl_DeltaNetHouseholder_2.lean: C:\Users\luisa\.gemini\antigravity\scratch\glypton-dendron-h2\lean\NegControl_DeltaNetHouseholder_2.lean:7:2: error: omega could not prove the goal:

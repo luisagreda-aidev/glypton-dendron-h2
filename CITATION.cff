@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use Glypton-Dendron-H2, its formal Lean 4 proofs, or its experimental suite in your research, please cite it as below."
+type: software
+title: "Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation"
+version: 1.0.0
+date-released: 2026-12-29
+license: MIT
+repository-code: "https://github.com/luisagreda-aidev/glypton-dendron-h2"
+authors:
+  - family-names: "Agreda Gonzalez"
+    given-names: "Luis Eduardo"
+    email: "luisagreda.ai@gmail.com"
+    orcid: "https://orcid.org/0009-0005-0761-9337"
+    affiliation: "Independent Researcher, Caracas, Venezuela"
+keywords:
+  - active dendrites
+  - hybrid language models
+  - gated deltanet
+  - negative eigenvalues
+  - kv-cache compression
+  - continual learning
+  - zero backpropagation
+  - lean 4 formal verification
+  - spanish language modeling
+  - neuro-inspired ai
+references:
+  - type: software
+    title: "Glypton-Dendron: Biophysical Active-Dendrite Compartmentalization, Zero-Forgetting 200-Task Continual Learning Without Task IDs or Replay, and VOI Routing"
+    authors:
+      - family-names: "Agreda Gonzalez"
+        given-names: "Luis Eduardo"
+        orcid: "https://orcid.org/0009-0005-0761-9337"
+    year: 2026
+    doi: "10.5281/zenodo.25709170"
+  - type: software
+    title: "Polar-Woodbury Target Propagation (PWTP v0.8.0)"
+    authors:
+      - family-names: "Agreda Gonzalez"
+        given-names: "Luis Eduardo"
+        orcid: "https://orcid.org/0009-0005-0761-9337"
+    year: 2026
+    doi: "10.5281/zenodo.25706322"

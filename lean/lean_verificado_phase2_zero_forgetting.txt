@@ -1,0 +1,28 @@
+Compiler: Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Module: Phase2ZeroForgetting.lean
+ExitCode: 0
+DeclaredTheorems: 15
+PrintedAxiomAudits: 15
+NegativeControlsRejected: 2/2
+ZeroSorry: True | ZeroNativeDecide: True | ZeroClassicalChoice: True | ZeroWarnings: True
+
+--- LEAN KERNEL OUTPUT ---
+'Phase2ZeroForgetting.phase2_step_preserves_base' does not depend on any axioms
+'Phase2ZeroForgetting.phase2_learnAll_preserves_base' does not depend on any axioms
+'Phase2ZeroForgetting.phase2_preserves_sha256_digest' does not depend on any axioms
+'Phase2ZeroForgetting.zero_drift_when_gate_inactive' does not depend on any axioms
+'Phase2ZeroForgetting.zero_drift_on_out_of_domain_context' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.plateau_update_bounded' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.plateau_strict_decrease_when_ungated' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.ungatedDecaySteps_mono' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.plateau_extinguishes_in_12_steps' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.dot_vscale_left' depends on axioms: [propext]
+'Phase2ZeroForgetting.dot_vadd_left' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.vscale_length' depends on axioms: [propext]
+'Phase2ZeroForgetting.local_3factor_logit_gain_exact' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.local_3factor_strict_target_improvement' depends on axioms: [propext, Quot.sound]
+'Phase2ZeroForgetting.local_3factor_strict_rival_suppression' depends on axioms: [propext, Quot.sound]
+
+--- NEGATIVE CONTROLS ---
+[REJECTED exit=1] NegControl_Phase2ZeroForgetting_1.lean: C:\Users\luisa\.gemini\antigravity\scratch\glypton-dendron-h2\lean\NegControl_Phase2ZeroForgetting_1.lean:7:2: error: Tactic `decide` proved that the proposition
+[REJECTED exit=1] NegControl_Phase2ZeroForgetting_2.lean: C:\Users\luisa\.gemini\antigravity\scratch\glypton-dendron-h2\lean\NegControl_Phase2ZeroForgetting_2.lean:7:2: error: Tactic `decide` proved that the proposition

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glypton-dendron-h2"
+version = "1.0.0"
+description = "Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Luis Eduardo Agreda Gonzalez", email = "luisagreda.ai@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.2.0", "numpy>=1.24.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
