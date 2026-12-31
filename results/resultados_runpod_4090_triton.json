@@ -1,0 +1,273 @@
+{
+  "gpu_info": {
+    "cuda": true,
+    "device_name": "NVIDIA GeForce RTX 4090",
+    "vram_gb": 23.52,
+    "compute_capability": "8.9",
+    "torch_version": "2.8.0+cu128",
+    "cuda_or_hip": "12.8",
+    "triton_version": "3.4.0"
+  },
+  "unit_tests": {
+    "tests_run": 17,
+    "ok": true
+  },
+  "kernel_micro_bench": [
+    {
+      "L": 512,
+      "B": 4,
+      "unfused_ms": 5.544,
+      "triton_ieee_ms": 1.677,
+      "triton_tf32_ms": 0.708,
+      "sdpa_ms": 0.021,
+      "speedup_ieee_vs_unfused": 3.31,
+      "speedup_tf32_vs_unfused": 7.83,
+      "ratio_tf32_vs_sdpa": 33.71,
+      "vram_unfused_mb": 50.2,
+      "vram_triton_tf32_mb": 66.4,
+      "vram_sdpa_mb": 30.4,
+      "max_err_ieee": 0.03125,
+      "max_err_tf32": 0.125
+    },
+    {
+      "L": 1024,
+      "B": 4,
+      "unfused_ms": 10.056,
+      "triton_ieee_ms": 3.219,
+      "triton_tf32_ms": 0.718,
+      "sdpa_ms": 0.065,
+      "speedup_ieee_vs_unfused": 3.12,
+      "speedup_tf32_vs_unfused": 14.01,
+      "ratio_tf32_vs_sdpa": 11.05,
+      "vram_unfused_mb": 91.3,
+      "vram_triton_tf32_mb": 127.6,
+      "vram_sdpa_mb": 51.5,
+      "max_err_ieee": 0.0625,
+      "max_err_tf32": 0.125
+    },
+    {
+      "L": 2048,
+      "B": 4,
+      "unfused_ms": 19.79,
+      "triton_ieee_ms": 6.352,
+      "triton_tf32_ms": 0.794,
+      "sdpa_ms": 0.179,
+      "speedup_ieee_vs_unfused": 3.12,
+      "speedup_tf32_vs_unfused": 24.92,
+      "ratio_tf32_vs_sdpa": 4.44,
+      "vram_unfused_mb": 159.5,
+      "vram_triton_tf32_mb": 235.9,
+      "vram_sdpa_mb": 85.8,
+      "max_err_ieee": 0.03125,
+      "max_err_tf32": 0.125
+    },
+    {
+      "L": 4096,
+      "B": 4,
+      "unfused_ms": 41.832,
+      "triton_ieee_ms": 12.307,
+      "triton_tf32_ms": 1.733,
+      "sdpa_ms": 0.535,
+      "speedup_ieee_vs_unfused": 3.4,
+      "speedup_tf32_vs_unfused": 24.14,
+      "ratio_tf32_vs_sdpa": 3.24,
+      "vram_unfused_mb": 296.0,
+      "vram_triton_tf32_mb": 452.5,
+      "vram_sdpa_mb": 154.3,
+      "max_err_ieee": 0.0625,
+      "max_err_tf32": 0.125
+    },
+    {
+      "L": 8192,
+      "B": 4,
+      "unfused_ms": 80.504,
+      "triton_ieee_ms": 24.816,
+      "triton_tf32_ms": 3.71,
+      "sdpa_ms": 1.897,
+      "speedup_ieee_vs_unfused": 3.24,
+      "speedup_tf32_vs_unfused": 21.7,
+      "ratio_tf32_vs_sdpa": 1.96,
+      "vram_unfused_mb": 569.0,
+      "vram_triton_tf32_mb": 885.8,
+      "vram_sdpa_mb": 291.3,
+      "max_err_ieee": 0.0625,
+      "max_err_tf32": 0.125
+    },
+    {
+      "L": 16384,
+      "B": 4,
+      "unfused_ms": 160.158,
+      "triton_ieee_ms": 50.112,
+      "triton_tf32_ms": 7.885,
+      "sdpa_ms": 7.094,
+      "speedup_ieee_vs_unfused": 3.2,
+      "speedup_tf32_vs_unfused": 20.31,
+      "ratio_tf32_vs_sdpa": 1.11,
+      "vram_unfused_mb": 1115.0,
+      "vram_triton_tf32_mb": 1752.3,
+      "vram_sdpa_mb": 565.3,
+      "max_err_ieee": 0.0625,
+      "max_err_tf32": 0.125
+    }
+  ],
+  "full_model_25m_bench": [
+    {
+      "L": 1024,
+      "B": 8,
+      "models": {
+        "dendron_unfused": {
+          "fwd_ms": 73.77,
+          "fwd_vram_mb": 480.0,
+          "train_step_ms": 317.58,
+          "train_tok_s": 25795.0,
+          "train_vram_mb": 5778.7
+        },
+        "dendron_triton_ieee": {
+          "fwd_ms": 48.34,
+          "fwd_vram_mb": 743.8,
+          "train_step_ms": 95.24,
+          "train_tok_s": 86012.0,
+          "train_vram_mb": 4434.6
+        },
+        "dendron_triton_tf32": {
+          "fwd_ms": 16.49,
+          "fwd_vram_mb": 738.4,
+          "train_step_ms": 57.67,
+          "train_tok_s": 142054.0,
+          "train_vram_mb": 4433.5
+        },
+        "transformer_25m": {
+          "fwd_ms": 6.32,
+          "fwd_vram_mb": 546.3,
+          "train_step_ms": 24.75,
+          "train_tok_s": 331049.0,
+          "train_vram_mb": 2166.1
+        }
+      }
+    },
+    {
+      "L": 2048,
+      "B": 4,
+      "models": {
+        "dendron_unfused": {
+          "fwd_ms": 133.87,
+          "fwd_vram_mb": 686.0,
+          "train_step_ms": 568.52,
+          "train_tok_s": 14409.0,
+          "train_vram_mb": 5775.4
+        },
+        "dendron_triton_ieee": {
+          "fwd_ms": 49.02,
+          "fwd_vram_mb": 737.8,
+          "train_step_ms": 97.5,
+          "train_tok_s": 84022.0,
+          "train_vram_mb": 4427.0
+        },
+        "dendron_triton_tf32": {
+          "fwd_ms": 16.59,
+          "fwd_vram_mb": 738.1,
+          "train_step_ms": 58.4,
+          "train_tok_s": 140279.0,
+          "train_vram_mb": 4427.7
+        },
+        "transformer_25m": {
+          "fwd_ms": 6.92,
+          "fwd_vram_mb": 547.3,
+          "train_step_ms": 26.7,
+          "train_tok_s": 306803.0,
+          "train_vram_mb": 2169.3
+        }
+      }
+    },
+    {
+      "L": 4096,
+      "B": 2,
+      "models": {
+        "dendron_unfused": {
+          "fwd_ms": 255.17,
+          "fwd_vram_mb": 686.2,
+          "train_step_ms": 1113.1,
+          "train_tok_s": 7360.0,
+          "train_vram_mb": 5778.5
+        },
+        "dendron_triton_ieee": {
+          "fwd_ms": 51.84,
+          "fwd_vram_mb": 743.2,
+          "train_step_ms": 109.01,
+          "train_tok_s": 75146.0,
+          "train_vram_mb": 4433.3
+        },
+        "dendron_triton_tf32": {
+          "fwd_ms": 17.99,
+          "fwd_vram_mb": 745.0,
+          "train_step_ms": 62.47,
+          "train_tok_s": 131135.0,
+          "train_vram_mb": 4432.7
+        },
+        "transformer_25m": {
+          "fwd_ms": 8.19,
+          "fwd_vram_mb": 554.6,
+          "train_step_ms": 30.66,
+          "train_tok_s": 267149.0,
+          "train_vram_mb": 2176.4
+        }
+      }
+    },
+    {
+      "L": 8192,
+      "B": 1,
+      "models": {
+        "dendron_unfused": {
+          "fwd_ms": 529.18,
+          "fwd_vram_mb": 686.2,
+          "train_step_ms": 2192.84,
+          "train_tok_s": 3736.0,
+          "train_vram_mb": 5786.2
+        },
+        "dendron_triton_ieee": {
+          "fwd_ms": 58.14,
+          "fwd_vram_mb": 741.1,
+          "train_step_ms": 133.18,
+          "train_tok_s": 61512.0,
+          "train_vram_mb": 4434.2
+        },
+        "dendron_triton_tf32": {
+          "fwd_ms": 21.38,
+          "fwd_vram_mb": 738.7,
+          "train_step_ms": 71.26,
+          "train_tok_s": 114963.0,
+          "train_vram_mb": 4431.0
+        },
+        "transformer_25m": {
+          "fwd_ms": 10.64,
+          "fwd_vram_mb": 548.8,
+          "train_step_ms": 38.08,
+          "train_tok_s": 215148.0,
+          "train_vram_mb": 2180.3
+        }
+      }
+    }
+  ],
+  "phase2_v2_vs_v3": {
+    "Phase2BankV2": {
+      "comps": 5,
+      "base_immutable": true,
+      "dom_loss_pre": 5.6593,
+      "dom_loss_post": 1.0699,
+      "bg_mean_loss_drift": 0.0,
+      "bg_max_loss_drift": 0.0,
+      "bg_false_latched_tokens": 0,
+      "bg_total_tokens": 2520
+    },
+    "Phase2BankV3": {
+      "comps": 5,
+      "base_immutable": true,
+      "dom_loss_pre": 5.6593,
+      "dom_loss_post": 1.1539,
+      "bg_mean_loss_drift": 0.0,
+      "bg_max_loss_drift": 0.0,
+      "bg_false_latched_tokens": 0,
+      "bg_total_tokens": 2520
+    }
+  }
+}

@@ -152,67 +152,67 @@ class _ExactThreeStageWYFn(torch.autograd.Function):
         device = q.device
         orig_dtype = q.dtype
 
-        qf, pad = _pad_to_chunk(q.float(), chunk_size, dim=2)
-        kf, _ = _pad_to_chunk(k.float(), chunk_size, dim=2)
-        vf, _ = _pad_to_chunk(v.float(), chunk_size, dim=2)
-        ll_raw = log_lam.float().clamp(-6.0, -1e-6)
-        bf_raw = beta.float().clamp(0.0, 1.999)
-        llf, _ = _pad_to_chunk(ll_raw, chunk_size, dim=2)
-        bf, _ = _pad_to_chunk(bf_raw, chunk_size, dim=2)
-        if pad > 0:
-            # Padding tokens must have beta=0 and log_lam=0 so final state S is untouched!
-            llf[:, :, T:] = 0.0
-            bf[:, :, T:] = 0.0
+        with torch.amp.autocast(device_type=device.type, enabled=False):
+            qf, pad = _pad_to_chunk(q.float(), chunk_size, dim=2)
+            kf, _ = _pad_to_chunk(k.float(), chunk_size, dim=2)
+            vf, _ = _pad_to_chunk(v.float(), chunk_size, dim=2)
+            ll_raw = log_lam.float().clamp(-6.0, -1e-6)
+            bf_raw = beta.float().clamp(0.0, 1.999)
+            llf, _ = _pad_to_chunk(ll_raw, chunk_size, dim=2)
+            bf, _ = _pad_to_chunk(bf_raw, chunk_size, dim=2)
+            if pad > 0:
+                llf[:, :, T:] = 0.0
+                bf[:, :, T:] = 0.0
 
-        T_pad = qf.shape[2]
-        NC = T_pad // chunk_size
-        qc = qf.view(B, H, NC, chunk_size, dh).contiguous()
-        kc = kf.view(B, H, NC, chunk_size, dh).contiguous()
-        vc = vf.view(B, H, NC, chunk_size, dh).contiguous()
-        llc = llf.view(B, H, NC, chunk_size).contiguous()
-        bc = bf.view(B, H, NC, chunk_size).contiguous()
+            T_pad = qf.shape[2]
+            NC = T_pad // chunk_size
+            qc = qf.view(B, H, NC, chunk_size, dh).contiguous()
+            kc = kf.view(B, H, NC, chunk_size, dh).contiguous()
+            vc = vf.view(B, H, NC, chunk_size, dh).contiguous()
+            llc = llf.view(B, H, NC, chunk_size).contiguous()
+            bc = bf.view(B, H, NC, chunk_size).contiguous()
 
-        S0 = (
-            torch.zeros(B, H, dh, dh, device=device, dtype=torch.float32)
-            if init_state is None
-            else init_state.float().contiguous()
-        )
+            S0 = (
+                torch.zeros(B, H, dh, dh, device=device, dtype=torch.float32)
+                if init_state is None
+                else init_state.float().contiguous()
+            )
 
-        run_triton = (
-            use_triton
-            and HAS_TRITON
-            and device.type == "cuda"
-            and chunk_size == 64
-            and (dh in (32, 64, 128))
-        )
+            run_triton = (
+                use_triton
+                and HAS_TRITON
+                and device.type == "cuda"
+                and chunk_size == 64
+                and (dh in (32, 64, 128))
+            )
 
-        if run_triton:
-            A_inv, g, g_end, U_val, W_key, D_strict = _stage1_prepare_chunks_triton(kc, vc, llc, bc, use_ieee=use_ieee)
-            H_all, U_all, S_final = _stage2_state_scan_fwd_triton(W_key, U_val, kc, g, g_end, S0, use_ieee=use_ieee)
-            O_chunks = _stage3_output_fwd_triton(qc, kc, H_all, U_all, g, use_ieee=use_ieee)
-        else:
-            A_inv, g, g_end, U_val, W_key, D_strict = _stage1_prepare_chunks_torch(kc, vc, llc, bc)
-            H_all = torch.empty(B, H, NC, dh, dh, device=device, dtype=torch.float32)
-            U_all = torch.empty(B, H, NC, chunk_size, dh, device=device, dtype=torch.float32)
-            S = S0
-            for c in range(NC):
-                H_all[:, :, c] = S
-                U_c = U_val[:, :, c] - torch.matmul(W_key[:, :, c], S.transpose(-1, -2))
-                U_all[:, :, c] = U_c
-                d_end = torch.exp((g_end[:, :, c].unsqueeze(-1) - g[:, :, c]).clamp(max=0.0))
-                S = torch.exp(g_end[:, :, c]).unsqueeze(-1).unsqueeze(-1) * S + torch.matmul(
-                    (U_c * d_end.unsqueeze(-1)).transpose(-1, -2), kc[:, :, c]
-                )
-            S_final = S
+            if run_triton:
+                A_inv, g, g_end, U_val, W_key, D_strict = _stage1_prepare_chunks_triton(kc, vc, llc, bc, use_ieee=use_ieee)
+                H_all, U_all, S_final = _stage2_state_scan_fwd_triton(W_key, U_val, kc, g, g_end, S0, use_ieee=use_ieee)
+                O_chunks = _stage3_output_fwd_triton(qc, kc, H_all, U_all, g, use_ieee=use_ieee)
+            else:
+                A_inv, g, g_end, U_val, W_key, D_strict = _stage1_prepare_chunks_torch(kc, vc, llc, bc)
+                H_all = torch.empty(B, H, NC, dh, dh, device=device, dtype=torch.float32)
+                U_all = torch.empty(B, H, NC, chunk_size, dh, device=device, dtype=torch.float32)
+                S = S0
+                for c in range(NC):
+                    H_all[:, :, c] = S
+                    U_c = U_val[:, :, c] - torch.matmul(W_key[:, :, c], S.transpose(-1, -2))
+                    U_all[:, :, c] = U_c
+                    d_end = torch.exp((g_end[:, :, c].unsqueeze(-1) - g[:, :, c]).clamp(max=0.0))
+                    S = torch.exp(g_end[:, :, c]).unsqueeze(-1).unsqueeze(-1) * S + torch.matmul(
+                        (U_c * d_end.unsqueeze(-1)).transpose(-1, -2), kc[:, :, c]
+                    )
+                S_final = S
 
-            tril_inc = torch.tril(torch.ones(chunk_size, chunk_size, device=device, dtype=torch.bool), diagonal=0)
-            diff = (g.unsqueeze(-1) - g.unsqueeze(-2)).clamp(max=0.0)
-            D_inc = torch.where(tril_inc, torch.exp(diff), torch.zeros_like(diff))
-            term0 = torch.exp(g).unsqueeze(-1) * torch.matmul(qc, H_all.transpose(-1, -2))
-            term1 = torch.matmul(torch.matmul(qc, kc.transpose(-1, -2)) * D_inc, U_all)
-            O_chunks = term0 + term1
+                tril_inc = torch.tril(torch.ones(chunk_size, chunk_size, device=device, dtype=torch.bool), diagonal=0)
+                diff = (g.unsqueeze(-1) - g.unsqueeze(-2)).clamp(max=0.0)
+                D_inc = torch.where(tril_inc, torch.exp(diff), torch.zeros_like(diff))
+                term0 = torch.exp(g).unsqueeze(-1) * torch.matmul(qc, H_all.transpose(-1, -2))
+                term1 = torch.matmul(torch.matmul(qc, kc.transpose(-1, -2)) * D_inc, U_all)
+                O_chunks = term0 + term1
 
-        O_out = O_chunks.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
+            O_out = O_chunks.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
         ctx.save_for_backward(qc, kc, vc, bc, g, g_end, A_inv, U_val, W_key, D_strict, H_all, U_all, log_lam, beta)
         ctx.meta = (B, H, T, T_pad, NC, chunk_size, dh, orig_dtype, run_triton, use_ieee, init_state is not None)
         return O_out, S_final
@@ -223,101 +223,100 @@ class _ExactThreeStageWYFn(torch.autograd.Function):
         B, H, T, T_pad, NC, C, dh, orig_dtype, run_triton, use_ieee, has_init = ctx.meta
         device = qc.device
 
-        dO_f, _ = _pad_to_chunk(grad_out.float(), C, dim=2)
-        if T_pad > T:
-            dO_f[:, :, T:, :] = 0.0
-        dO = dO_f.view(B, H, NC, C, dh).contiguous()
+        with torch.amp.autocast(device_type=device.type, enabled=False):
+            dO_f, _ = _pad_to_chunk(grad_out.float(), C, dim=2)
+            if T_pad > T:
+                dO_f[:, :, T:, :] = 0.0
+            dO = dO_f.view(B, H, NC, C, dh).contiguous()
 
-        dS_end = (
-            torch.zeros(B, H, dh, dh, device=device, dtype=torch.float32)
-            if grad_S_final is None
-            else grad_S_final.float().contiguous()
-        )
-
-        # Stage 3 Backward (100% parallel across all B*H*NC chunks!)
-        tril_inc = torch.tril(torch.ones(C, C, device=device, dtype=torch.bool), diagonal=0)
-        diff = (g.unsqueeze(-1) - g.unsqueeze(-2)).clamp(max=0.0)
-        D_inc = torch.where(tril_inc, torch.exp(diff), torch.zeros_like(diff))
-        exp_g = torch.exp(g)
-
-        dO_scaled = dO * exp_g.unsqueeze(-1)
-        dP_raw = torch.matmul(dO, U_all.transpose(-1, -2))
-        dP = dP_raw * D_inc
-        QK = torch.matmul(qc, kc.transpose(-1, -2))
-        P = QK * D_inc
-
-        dq = torch.matmul(dO_scaled, H_all) + torch.matmul(dP, kc)
-        dU_from_O = torch.matmul(P.transpose(-1, -2), dO)
-        dK_from_O = torch.matmul(dP.transpose(-1, -2), qc)
-
-        term0 = exp_g.unsqueeze(-1) * torch.matmul(qc, H_all.transpose(-1, -2))
-        dP_P = dP_raw * P
-        dg_from_O = (dO * term0).sum(dim=-1) + dP_P.sum(dim=-1) - dP_P.sum(dim=-2)
-
-        # Stage 2 Backward (reverse scan over chunks c = NC-1 .. 0)
-        if run_triton:
-            dU_val, dW_key, dK_from_S, dg_from_S, dg_end_S, dS0 = _stage2_state_scan_bwd_triton(
-                H_all, U_all, W_key, kc, qc, dO, dU_from_O, g, g_end, dS_end, use_ieee=use_ieee
+            dS_end = (
+                torch.zeros(B, H, dh, dh, device=device, dtype=torch.float32)
+                if grad_S_final is None
+                else grad_S_final.float().contiguous()
             )
-        else:
-            dU_val = torch.empty_like(U_val)
-            dW_key = torch.empty_like(W_key)
-            dK_from_S = torch.empty_like(kc)
-            dg_from_S = torch.empty_like(g)
-            dg_end_S = torch.empty_like(g_end)
-            dS = dS_end
-            for c in range(NC - 1, -1, -1):
-                S_c = H_all[:, :, c]
-                U_c = U_all[:, :, c]
-                W_c = W_key[:, :, c]
-                K_c = kc[:, :, c]
-                Q_c = qc[:, :, c]
-                dO_sc_c = dO_scaled[:, :, c]
-                d_end_c = torch.exp((g_end[:, :, c].unsqueeze(-1) - g[:, :, c]).clamp(max=0.0))
 
-                K_dST = torch.matmul(K_c, dS.transpose(-1, -2))  # (B, H, C, dh)
-                dU_c = dU_from_O[:, :, c] + K_dST * d_end_c.unsqueeze(-1)
-                dU_val[:, :, c] = dU_c
-                dW_key[:, :, c] = -torch.matmul(dU_c, S_c)
-                dK_from_S[:, :, c] = torch.matmul(U_c * d_end_c.unsqueeze(-1), dS)
+            # Stage 3 Backward (100% parallel across all B*H*NC chunks!)
+            tril_inc = torch.tril(torch.ones(C, C, device=device, dtype=torch.bool), diagonal=0)
+            diff = (g.unsqueeze(-1) - g.unsqueeze(-2)).clamp(max=0.0)
+            D_inc = torch.where(tril_inc, torch.exp(diff), torch.zeros_like(diff))
+            exp_g = torch.exp(g)
 
-                s_term = (S_c * dS).sum(dim=(-1, -2)) * torch.exp(g_end[:, :, c])
-                u_kd_dot = (U_c * (K_dST * d_end_c.unsqueeze(-1))).sum(dim=-1)  # (B, H, C)
-                dg_end_S[:, :, c] = s_term + u_kd_dot.sum(dim=-1)
-                dg_from_S[:, :, c] = -u_kd_dot
+            dO_scaled = dO * exp_g.unsqueeze(-1)
+            dP_raw = torch.matmul(dO, U_all.transpose(-1, -2))
+            dP = dP_raw * D_inc
+            QK = torch.matmul(qc, kc.transpose(-1, -2))
+            P = QK * D_inc
 
-                dS_from_O = torch.matmul(dO_sc_c.transpose(-1, -2), Q_c)
-                dS = torch.exp(g_end[:, :, c]).unsqueeze(-1).unsqueeze(-1) * dS + dS_from_O - torch.matmul(
-                    dU_c.transpose(-1, -2), W_c
+            dq = torch.matmul(dO_scaled, H_all) + torch.matmul(dP, kc)
+            dU_from_O = torch.matmul(P.transpose(-1, -2), dO)
+            dK_from_O = torch.matmul(dP.transpose(-1, -2), qc)
+
+            term0 = exp_g.unsqueeze(-1) * torch.matmul(qc, H_all.transpose(-1, -2))
+            dP_P = dP_raw * P
+            dg_from_O = (dO * term0).sum(dim=-1) + dP_P.sum(dim=-1) - dP_P.sum(dim=-2)
+
+            # Stage 2 Backward (reverse scan over chunks c = NC-1 .. 0)
+            if run_triton:
+                dU_val, dW_key, dK_from_S, dg_from_S, dg_end_S, dS0 = _stage2_state_scan_bwd_triton(
+                    H_all, U_all, W_key, kc, qc, dO, dU_from_O, g, g_end, dS_end, use_ieee=use_ieee
                 )
-            dS0 = dS
+            else:
+                dU_val = torch.empty_like(U_val)
+                dW_key = torch.empty_like(W_key)
+                dK_from_S = torch.empty_like(kc)
+                dg_from_S = torch.empty_like(g)
+                dg_end_S = torch.empty_like(g_end)
+                dS = dS_end
+                for c in range(NC - 1, -1, -1):
+                    S_c = H_all[:, :, c]
+                    U_c = U_all[:, :, c]
+                    W_c = W_key[:, :, c]
+                    K_c = kc[:, :, c]
+                    Q_c = qc[:, :, c]
+                    dO_sc_c = dO_scaled[:, :, c]
+                    d_end_c = torch.exp((g_end[:, :, c].unsqueeze(-1) - g[:, :, c]).clamp(max=0.0))
 
-        # Stage 1 Backward (100% parallel across all B*H*NC chunks!)
-        dk_s1, dv_s1, dbeta_s1, dg_s1 = _stage1_backward_torch(
-            dU_val, dW_key, A_inv, U_val, W_key, kc, vc, g, bc, D_strict
-        )
+                    K_dST = torch.matmul(K_c, dS.transpose(-1, -2))
+                    dU_c = dU_from_O[:, :, c] + K_dST * d_end_c.unsqueeze(-1)
+                    dU_val[:, :, c] = dU_c
+                    dW_key[:, :, c] = -torch.matmul(dU_c, S_c)
+                    dK_from_S[:, :, c] = torch.matmul(U_c * d_end_c.unsqueeze(-1), dS)
 
-        dk = dK_from_O + dK_from_S + dk_s1
-        dv = dv_s1
-        dbeta = dbeta_s1
-        dg_total = dg_from_O + dg_from_S + dg_s1
-        dg_total[..., -1] = dg_total[..., -1] + dg_end_S
+                    s_term = (S_c * dS).sum(dim=(-1, -2)) * torch.exp(g_end[:, :, c])
+                    u_kd_dot = (U_c * (K_dST * d_end_c.unsqueeze(-1))).sum(dim=-1)
+                    dg_end_S[:, :, c] = s_term + u_kd_dot.sum(dim=-1)
+                    dg_from_S[:, :, c] = -u_kd_dot
 
-        # Reverse cumsum inside each chunk: d(log_lam)[t] = sum_{m=t}^{C-1} dg_total[m]
-        dlog_lam = torch.flip(torch.cumsum(torch.flip(dg_total, dims=[-1]), dim=-1), dims=[-1])
+                    dS_from_O = torch.matmul(dO_sc_c.transpose(-1, -2), Q_c)
+                    dS = torch.exp(g_end[:, :, c]).unsqueeze(-1).unsqueeze(-1) * dS + dS_from_O - torch.matmul(
+                        dU_c.transpose(-1, -2), W_c
+                    )
+                dS0 = dS
 
-        # Slice back to T and apply clamp straight-through masks
-        dq_out = dq.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
-        dk_out = dk.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
-        dv_out = dv.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
-        dll_out = dlog_lam.view(B, H, T_pad)[:, :, :T]
-        db_out = dbeta.view(B, H, T_pad)[:, :, :T]
+            # Stage 1 Backward (100% parallel across all B*H*NC chunks!)
+            dk_s1, dv_s1, dbeta_s1, dg_s1 = _stage1_backward_torch(
+                dU_val, dW_key, A_inv, U_val, W_key, kc, vc, g, bc, D_strict
+            )
 
-        ll_mask = (log_lam_orig.float() > -6.0) & (log_lam_orig.float() < -1e-6)
-        b_mask = (beta_orig.float() > 0.0) & (beta_orig.float() < 1.999)
-        dll_out = torch.where(ll_mask, dll_out, torch.zeros_like(dll_out)).to(log_lam_orig.dtype)
-        db_out = torch.where(b_mask, db_out, torch.zeros_like(db_out)).to(beta_orig.dtype)
-        dS0_out = dS0.to(orig_dtype) if has_init else None
+            dk = dK_from_O + dK_from_S + dk_s1
+            dv = dv_s1
+            dbeta = dbeta_s1
+            dg_total = dg_from_O + dg_from_S + dg_s1
+            dg_total[..., -1] = dg_total[..., -1] + dg_end_S
+
+            dlog_lam = torch.flip(torch.cumsum(torch.flip(dg_total, dims=[-1]), dim=-1), dims=[-1])
+
+            dq_out = dq.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
+            dk_out = dk.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
+            dv_out = dv.view(B, H, T_pad, dh)[:, :, :T, :].to(orig_dtype)
+            dll_out = dlog_lam.view(B, H, T_pad)[:, :, :T]
+            db_out = dbeta.view(B, H, T_pad)[:, :, :T]
+
+            ll_mask = (log_lam_orig.float() > -6.0) & (log_lam_orig.float() < -1e-6)
+            b_mask = (beta_orig.float() > 0.0) & (beta_orig.float() < 1.999)
+            dll_out = torch.where(ll_mask, dll_out, torch.zeros_like(dll_out)).to(log_lam_orig.dtype)
+            db_out = torch.where(b_mask, db_out, torch.zeros_like(db_out)).to(beta_orig.dtype)
+            dS0_out = dS0.to(orig_dtype) if has_init else None
 
         return dq_out, dk_out, dv_out, dll_out, db_out, dS0_out, None, None, None
 
@@ -576,34 +575,38 @@ if HAS_TRITON:
             h_off = bh * (NC * stride_c_h) + c * stride_c_h + offs_v[:, None] * DH + offs_k[None, :]
             w_base = bh * stride_bh_w + c * stride_c_w
 
-            S_c = tl.load(Hall_ptr + h_off)
-            U_c = tl.load(Uall_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w)
-            W_c = tl.load(W_ptr + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w)
-            K_c = tl.load(K_ptr + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w)
-            Q_c = tl.load(Q_ptr + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w)
-            dO_c = tl.load(dO_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w)
-            dUo_c = tl.load(dUfromO_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w)
-
             g_c = tl.load(G_ptr + bh * stride_bh_g + c * stride_c_g + offs_t)
             g_end = tl.load(Gend_ptr + bh * NC + c)
             d_end = tl.exp(tl.minimum(g_end - g_c, 0.0))
 
+            # 1. Load K_c and dUo_c first (reduces live SRAM footprint)
+            K_c = tl.load(K_ptr + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w)
             K_dST = tl.dot(K_c, tl.trans(dS), input_precision=prec)
+            dUo_c = tl.load(dUfromO_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w)
             dU_c = dUo_c + K_dST * d_end[:, None]
             tl.store(dUval_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w, dU_c)
 
-            dW_c = -tl.dot(dU_c, S_c, input_precision=prec)
+            # 2. Load U_c and S_c for dK, dW, dg_S, dg_end
+            U_c = tl.load(Uall_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w)
             dK_c = tl.dot(U_c * d_end[:, None], dS, input_precision=prec)
-            tl.store(dW_part_ptr + part_w_base_vb + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w, dW_c)
             tl.store(dK_part_ptr + part_w_base_vb + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w, dK_c)
-
-            s_term = tl.sum(S_c * dS) * tl.exp(g_end)
             u_kd_dot = tl.sum(U_c * (K_dST * d_end[:, None]), axis=1)
             tl.store(dgS_part_ptr + part_g_base_vb + bh * stride_bh_g + c * stride_c_g + offs_t, -u_kd_dot)
+
+            S_c = tl.load(Hall_ptr + h_off)
+            dW_c = -tl.dot(dU_c, S_c, input_precision=prec)
+            tl.store(dW_part_ptr + part_w_base_vb + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w, dW_c)
+            s_term = tl.sum(S_c * dS) * tl.exp(g_end)
             tl.store(dgEnd_part_ptr + part_ge_base_vb + bh * NC + c, s_term + tl.sum(u_kd_dot))
 
+            # 3. Load Q_c and dO_c only for dS_from_O
+            Q_c = tl.load(Q_ptr + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w)
+            dO_c = tl.load(dO_ptr + w_base + offs_t[:, None] * stride_t_w + offs_v[None, :] * stride_d_w)
             dO_scaled = dO_c * tl.exp(g_c)[:, None]
             dS_from_O = tl.dot(tl.trans(dO_scaled), Q_c, input_precision=prec)
+
+            # 4. Load W_c last for state adjoint update
+            W_c = tl.load(W_ptr + w_base + offs_t[:, None] * stride_t_w + offs_k[None, :] * stride_d_w)
             dS = tl.exp(g_end) * dS + dS_from_O - tl.dot(tl.trans(dU_c), W_c, input_precision=prec)
 
         tl.store(dS0_ptr + s_off, dS)
@@ -691,7 +694,7 @@ def _stage2_state_scan_fwd_triton(
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     B, H, NC, C, dh = k.shape
     BH = B * H
-    BLOCK_V = 64 if dh >= 64 else dh
+    BLOCK_V = 32 if dh >= 32 else dh
     n_vb = dh // BLOCK_V
 
     W_f = W_key.contiguous().view(BH, NC, C, dh)
@@ -712,6 +715,7 @@ def _stage2_state_scan_fwd_triton(
         g_f.stride(0), g_f.stride(1),
         S0_f.stride(0), H_all.stride(1),
         BLOCK_C=C, DH=dh, BLOCK_V=BLOCK_V, USE_IEEE=use_ieee,
+        num_warps=4, num_stages=1,
     )
     return H_all.view(B, H, NC, dh, dh), U_all.view(B, H, NC, C, dh), S_final.view(B, H, dh, dh)
 
@@ -726,7 +730,7 @@ def _stage3_output_fwd_triton(
 ) -> torch.Tensor:
     B, H, NC, C, dh = q.shape
     M = B * H * NC
-    BLOCK_V = 64 if dh >= 64 else dh
+    BLOCK_V = 32 if dh >= 32 else dh
     n_vb = dh // BLOCK_V
 
     Q_f = q.contiguous().view(M, C, dh)
@@ -741,6 +745,7 @@ def _stage3_output_fwd_triton(
         Q_f.stride(0), Q_f.stride(1), Q_f.stride(2),
         H_f.stride(0), g_f.stride(0),
         BLOCK_C=C, DH=dh, BLOCK_V=BLOCK_V, USE_IEEE=use_ieee,
+        num_warps=4, num_stages=1,
     )
     return O_f.view(B, H, NC, C, dh)
 
@@ -760,7 +765,7 @@ def _stage2_state_scan_bwd_triton(
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     B, H, NC, C, dh = k.shape
     BH = B * H
-    BLOCK_V = 64 if dh >= 64 else dh
+    BLOCK_V = 32 if dh >= 32 else dh
     n_vb = dh // BLOCK_V
 
     H_f = H_all.contiguous().view(BH, NC, dh, dh)
@@ -789,6 +794,7 @@ def _stage2_state_scan_bwd_triton(
         g_f.stride(0), g_f.stride(1),
         dSe_f.stride(0), H_f.stride(1),
         BLOCK_C=C, DH=dh, BLOCK_V=BLOCK_V, USE_IEEE=use_ieee,
+        num_warps=4, num_stages=1,
     )
     return (
         dUval.view(B, H, NC, C, dh),
