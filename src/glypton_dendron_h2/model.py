@@ -24,6 +24,7 @@ class ModelCfg:
     chunk_size: int = 64
     delays: Tuple[int, ...] = (1, 2, 4, 8)
     max_seq_len: int = 1024
+    ff_dim: Optional[int] = None
     dendron_v2: bool = True
     use_triton: bool = False
     triton_ieee: bool = True
@@ -193,7 +194,7 @@ class DendronM2BlockV2(nn.Module):
         self.delays, self.chunk_size = tuple(cfg.delays), cfg.chunk_size
         self.use_triton = bool(cfg.use_triton)
         self.triton_ieee = bool(cfg.triton_ieee)
-        ff_dim = max(64, ((int((d * 7) / 3) + 31) // 32) * 32)
+        ff_dim = int(cfg.ff_dim) if cfg.ff_dim is not None else max(64, ((int((d * 7) / 3) + 31) // 32) * 32)
 
         self.norm1 = RMSNorm(d)
         self.w_delay = nn.Parameter(torch.randn(len(self.delays), d) * (0.15 / math.sqrt(len(self.delays))))
@@ -296,7 +297,7 @@ class WindowAttnBlock(nn.Module):
         super().__init__()
         d, h = cfg.width, cfg.n_heads
         self.width, self.n_heads, self.head_dim, self.window = d, h, d // h, cfg.window
-        ff_dim = max(64, ((int((d * 7) / 3) + 31) // 32) * 32)
+        ff_dim = int(cfg.ff_dim) if cfg.ff_dim is not None else max(64, ((int((d * 7) / 3) + 31) // 32) * 32)
         self.norm1 = RMSNorm(d)
         self.w_qkv = nn.Linear(d, 3 * d, bias=False)
         self.w_o = nn.Linear(d, d, bias=False)
@@ -382,6 +383,21 @@ class GlyptonDualBackboneV2(nn.Module):
         if not vals:
             return torch.tensor(0.0, device=self.embed.weight.device)
         return torch.stack(vals).mean()
+
+    @torch.no_grad()
+    def gate_telemetry(self) -> Dict:
+        out = {}
+        for idx, lay in enumerate(self.layers):
+            if isinstance(lay, DendronM2BlockV2):
+                A = torch.exp(lay.log_A.float().clamp(-10.0, 2.0))
+                eff_tau = (1.0 / (A * F.softplus(lay.w_lam.bias.float()))).cpu().tolist()
+                beta_b = (1.999 * torch.sigmoid(lay.w_eta.bias.float())).cpu().tolist()
+                out[f"L{idx}"] = {
+                    "tau_base": [round(x, 1) for x in eff_tau],
+                    "beta_base": [round(x, 3) for x in beta_b],
+                    "o_norm_rms": round(float(lay.o_norm.weight.float().pow(2).mean().sqrt().item()), 3),
+                }
+        return out
 
     def forward(
         self,

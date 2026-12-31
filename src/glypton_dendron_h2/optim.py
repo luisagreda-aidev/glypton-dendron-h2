@@ -51,27 +51,34 @@ class MuonHybridOpt:
         for g in self.adamw.param_groups:
             g["lr"] = lr
 
+    def reset_buffers(self) -> None:
+        for b in self.buf.values():
+            b.zero_()
+
     @torch.no_grad()
     def step(self, scaler=None, ddp_active: bool = False) -> bool:
-        if scaler is not None:
-            finite_ok = 1.0
-            for p in self.mat_params:
+        finite_ok = 1.0
+        for p in self.mat_params:
+            if p.grad is not None and not torch.isfinite(p.grad).all():
+                finite_ok = 0.0
+                break
+        if finite_ok > 0.5:
+            for p in self.vec_params:
                 if p.grad is not None and not torch.isfinite(p.grad).all():
                     finite_ok = 0.0
                     break
-            if finite_ok > 0.5:
-                for p in self.vec_params:
-                    if p.grad is not None and not torch.isfinite(p.grad).all():
-                        finite_ok = 0.0
-                        break
-            if ddp_active:
-                flag = torch.tensor([finite_ok], device=self.mat_params[0].device)
-                dist.all_reduce(flag, op=dist.ReduceOp.MIN)
-                finite_ok = float(flag.item())
+        if ddp_active:
+            flag = torch.tensor([finite_ok], device=self.mat_params[0].device)
+            dist.all_reduce(flag, op=dist.ReduceOp.MIN)
+            finite_ok = float(flag.item())
+
+        if scaler is not None:
             scaler.step(self.adamw)
             if finite_ok < 0.5:
                 return False
         else:
+            if finite_ok < 0.5:
+                return False
             self.adamw.step()
 
         lr_m = self.lr * 2.5
