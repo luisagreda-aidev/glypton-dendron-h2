@@ -25,6 +25,8 @@ class ModelCfg:
     delays: Tuple[int, ...] = (1, 2, 4, 8)
     max_seq_len: int = 1024
     dendron_v2: bool = True
+    use_triton: bool = False
+    triton_ieee: bool = True
 
 
 class RMSNorm(nn.Module):
@@ -189,6 +191,8 @@ class DendronM2BlockV2(nn.Module):
         h = cfg.dendron_heads if cfg.arch == "dendron_h2" else cfg.n_heads
         self.width, self.n_heads, self.head_dim = d, h, d // h
         self.delays, self.chunk_size = tuple(cfg.delays), cfg.chunk_size
+        self.use_triton = bool(cfg.use_triton)
+        self.triton_ieee = bool(cfg.triton_ieee)
         ff_dim = max(64, ((int((d * 7) / 3) + 31) // 32) * 32)
 
         self.norm1 = RMSNorm(d)
@@ -246,7 +250,12 @@ class DendronM2BlockV2(nn.Module):
             q_in, k_in, v_in = self.w_qkv(u_d).chunk(3, dim=-1)
             q_c = F.silu(self.conv_q(q_in))
             k_c = F.silu(self.conv_k(k_in))
-            v_c = dendron_dcaap(self.conv_v(v_in))
+            if self.use_triton:
+                from .triton_wy_deltanet import fused_wy_gated_deltanet, triton_dcaap
+
+                v_c = triton_dcaap(self.conv_v(v_in))
+            else:
+                v_c = dendron_dcaap(self.conv_v(v_in))
 
             q_raw = q_c.view(B, T, H, dh).transpose(1, 2)
             k_raw = k_c.view(B, T, H, dh).transpose(1, 2)
@@ -261,10 +270,17 @@ class DendronM2BlockV2(nn.Module):
             if self.training:
                 self.last_beta_long_mean = beta[:, H // 2 :, :].mean()
 
-            a_raw_h, _ = chunkwise_wy_gated_deltanet(q_hat, k_hat, v_raw, log_lam, beta, chunk_size=self.chunk_size)
+            if self.use_triton:
+                a_raw_h, _ = fused_wy_gated_deltanet(
+                    q_hat, k_hat, v_raw, log_lam, beta,
+                    chunk_size=self.chunk_size, use_triton=True, use_ieee=self.triton_ieee,
+                )
+            else:
+                a_raw_h, _ = chunkwise_wy_gated_deltanet(q_hat, k_hat, v_raw, log_lam, beta, chunk_size=self.chunk_size)
             a_norm_h = self.o_norm(a_raw_h)
 
-            basal_h = dendron_dcaap(u_d).view(B, T, H, dh).transpose(1, 2)
+            basal_act = triton_dcaap(u_d) if self.use_triton else dendron_dcaap(u_d)
+            basal_h = basal_act.view(B, T, H, dh).transpose(1, 2)
             alp = self.alpha.clamp(-2.0, 2.0).view(1, H, 1, 1)
             coinc_h = a_norm_h + alp * (basal_h * torch.tanh(a_norm_h))
             og = torch.sigmoid(self.w_ogate(xn)).transpose(1, 2).unsqueeze(-1)

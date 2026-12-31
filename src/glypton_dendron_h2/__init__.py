@@ -15,7 +15,8 @@ from .model import (
     WindowAttnBlock,
     GlyptonDualBackboneV2,
 )
-from .phase2 import Phase2BankV2
+from .phase2 import Phase2BankV2, Phase2BankV3
+from .triton_wy_deltanet import HAS_TRITON, fused_wy_gated_deltanet, triton_dcaap
 from .optim import polar_express_tensor, MuonHybridOpt
 from .eval_stats import wilson_ci95, exact_mcnemar, score_candidates_batched, eval_bpb_full
 
@@ -37,6 +38,10 @@ __all__ = [
     "WindowAttnBlock",
     "GlyptonDualBackboneV2",
     "Phase2BankV2",
+    "Phase2BankV3",
+    "HAS_TRITON",
+    "fused_wy_gated_deltanet",
+    "triton_dcaap",
     "polar_express_tensor",
     "MuonHybridOpt",
     "wilson_ci95",

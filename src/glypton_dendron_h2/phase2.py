@@ -240,3 +240,136 @@ class Phase2BankV2:
             ids.append(nxt)
             out.append(nxt)
         return tok.decode(out)
+
+
+class Phase2BankV3(Phase2BankV2):
+    """
+    Margin- and Background-Calibrated Phase-2 Zero-Backprop Continual Learning Bank.
+    Addresses Paper II Limitation #4 (sporadic false latches on open-domain/narrative prompts):
+      1. Stores a lightweight apical calibration sketch (`bg_ap_bank`) from the Phase-1 background.
+      2. Computes per-compartment background p99.5 similarity `bg_floor[cid]` so each compartment's
+         entry threshold adapts to its true separation from general language (`max(tau_gate, bg_floor + bg_margin)`).
+      3. Applies 2-token hysteresis confirmation (`confirm_streak`) before initial latch while preserving
+         full sustained plateau recall (`tau_sustain`, `plateau_decay=0.85`) once latched on a real domain.
+    """
+
+    def __init__(
+        self,
+        width: int,
+        vocab_size: int,
+        dev: torch.device,
+        bg_quantile: float = 0.995,
+        bg_margin: float = 0.04,
+        confirm_streak: int = 2,
+        sustain_delta: float = 0.05,
+        max_bg_samples: int = 2048,
+    ):
+        super().__init__(width, vocab_size, dev)
+        self.bg_quantile = float(bg_quantile)
+        self.bg_margin = float(bg_margin)
+        self.confirm_streak = int(confirm_streak)
+        self.sustain_delta = float(sustain_delta)
+        self.max_bg_samples = int(max_bg_samples)
+        self.bg_ap_bank: Optional[torch.Tensor] = None  # (N_bg, 2*width)
+        self.last_telemetry: Dict[str, int] = {"latched_tokens": 0, "blocked_single_spikes": 0}
+
+    @torch.no_grad()
+    def calibrate(self, base: GlyptonDualBackboneV2, tok_arr: np.ndarray, max_toks: int = 24_576) -> None:
+        super().calibrate(base, tok_arr, max_toks=max_toks)
+        base.eval()
+        aps = []
+        n_chunks = min(max_toks // 256, max(1, (len(tok_arr) - 1) // 256))
+        for c in range(n_chunks):
+            inp = torch.tensor(tok_arr[c * 256 : (c + 1) * 256], dtype=torch.long, device=self.dev).unsqueeze(0)
+            _, h = base(inp, return_hidden=True)
+            e = base.embed(inp)
+            ap, _ = self._apical(h[0].float(), e[0].float())
+            if ap.shape[0] > self.min_ctx:
+                aps.append(ap[self.min_ctx :])
+        if aps:
+            cat = torch.cat(aps, dim=0)
+            if cat.shape[0] > self.max_bg_samples:
+                stride = max(1, cat.shape[0] // self.max_bg_samples)
+                cat = cat[::stride][: self.max_bg_samples]
+            self.bg_ap_bank = cat.contiguous()
+        self._refresh_bg_floors()
+
+    @torch.no_grad()
+    def _refresh_bg_floors(self) -> None:
+        for c in self.comps:
+            if self.bg_ap_bank is not None and self.bg_ap_bank.shape[0] >= 16:
+                bg_sims = (self.bg_ap_bank @ c["branches"].T).max(dim=-1).values
+                q_val = float(torch.quantile(bg_sims, self.bg_quantile).item())
+                c["tau_enter"] = min(0.92, max(self.tau_gate, q_val + self.bg_margin))
+                c["tau_sustain"] = max(self.tau_gate, c["tau_enter"] - self.sustain_delta)
+                c["bg_p995"] = q_val
+            else:
+                c["tau_enter"] = self.tau_gate
+                c["tau_sustain"] = self.tau_gate
+                c["bg_p995"] = 0.0
+
+    @torch.no_grad()
+    def learn_docs(self, base: GlyptonDualBackboneV2, docs_tok: List[List[int]], passes: int = 4, max_tokens: int = 24_000) -> Dict:
+        rep = super().learn_docs(base, docs_tok, passes=passes, max_tokens=max_tokens)
+        self._refresh_bg_floors()
+        rep["calibrated_floors"] = [round(float(c.get("tau_enter", self.tau_gate)), 4) for c in self.comps]
+        return rep
+
+    @torch.no_grad()
+    def forward_combined(self, base: GlyptonDualBackboneV2, seq_ids: List[int]) -> torch.Tensor:
+        inp = torch.tensor(seq_ids, dtype=torch.long, device=self.dev).unsqueeze(0)
+        bl, h = base(inp, return_hidden=True)
+        emb = base.embed(inp)
+        lg = bl[0].float()
+        self.last_telemetry = {"latched_tokens": 0, "blocked_single_spikes": 0}
+        if not self.comps:
+            return lg
+        ap, hh = self._apical(h[0].float(), emb[0].float())
+        brs, owners = [], []
+        for idx, c in enumerate(self.comps):
+            brs.append(c["branches"])
+            owners.extend([idx] * c["branches"].shape[0])
+        sims = ap @ torch.cat(brs, dim=0).T
+        bvals, bcols = sims.max(dim=-1)
+
+        latched_comp: Optional[int] = None
+        plateau_g: float = 0.0
+        cand_comp: Optional[int] = None
+        cand_streak: int = 0
+
+        for t in range(lg.shape[0]):
+            w = min(1.0, (t + 1) / self.min_ctx)
+            s = float(bvals[t].item())
+            cid = owners[int(bcols[t].item())]
+            c_obj = self.comps[cid]
+            tau_enter = float(c_obj.get("tau_enter", self.tau_gate))
+            tau_sustain = float(c_obj.get("tau_sustain", self.tau_gate))
+
+            if latched_comp == cid and s > tau_sustain:
+                g_raw = min(1.0, ((s - tau_sustain) / max(1e-4, 1.0 - tau_sustain)) * self.gain) * w
+                plateau_g = max(g_raw, self.plateau_decay * plateau_g)
+                cand_comp, cand_streak = cid, self.confirm_streak
+            elif s > tau_enter:
+                if cand_comp == cid:
+                    cand_streak += 1
+                else:
+                    cand_comp, cand_streak = cid, 1
+                if cand_streak >= self.confirm_streak:
+                    g_raw = min(1.0, ((s - tau_enter) / max(1e-4, 1.0 - tau_enter)) * self.gain) * w
+                    latched_comp, plateau_g = cid, g_raw
+                else:
+                    self.last_telemetry["blocked_single_spikes"] += 1
+                    plateau_g *= self.plateau_decay
+                    if plateau_g < 0.15:
+                        plateau_g, latched_comp = 0.0, None
+            else:
+                cand_comp, cand_streak = None, 0
+                plateau_g *= self.plateau_decay
+                if plateau_g < 0.15:
+                    plateau_g, latched_comp = 0.0, None
+
+            if latched_comp is not None and plateau_g > 0.0:
+                self.last_telemetry["latched_tokens"] += 1
+                c_act = self.comps[latched_comp]
+                lg[t] = lg[t] + plateau_g * (c_act["U"] @ self._psi(c_act, hh[t]))
+        return lg
