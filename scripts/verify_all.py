@@ -1,5 +1,5 @@
-"""End-to-end reproducibility verifier for Glypton-Dendron-H2 (Paper II):
-  1. Runs all 11 Python numerical & architectural invariance unit tests.
+"""End-to-end reproducibility verifier for Glypton-Dendron-H2 v2.0.0 (Paper II):
+  1. Runs all 17 Python numerical, Triton, Phase2V3 & architectural invariance unit tests.
   2. Runs Lean 4.36.0 formal proof verification across all 3 modules + 6 negative controls.
   3. Validates integrity of all audited JSON ledgers in results/.
 """
@@ -22,12 +22,16 @@ REQUIRED_RESULTS = [
     "resultados_track_f.json",
     "resultados_track_g.json",
     "resultados_blind_sealed_eval.json",
+    "resultados_runpod_4090_triton.json",
+    "resultados_track_h_150m.json",
+    "resultados_blind_sealed_150m.json",
 ]
 
 
 def main() -> None:
-    print("=== [1/3] Running Python Architecture & Numerical Invariance Tests ===")
+    print("=== [1/3] Running Python Architecture, Triton & Phase2V3 Unit Tests ===")
     subprocess.run([sys.executable, str(ROOT / "tests" / "test_glypton_dendron_h2.py")], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tests" / "test_triton_and_phase2_v3.py")], check=True)
 
     print("\n=== [2/3] Running Standalone Lean 4.36.0 Formal Proofs + Negative Controls ===")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_lean.py")], check=True)

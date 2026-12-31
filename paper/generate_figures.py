@@ -1,5 +1,5 @@
-"""Generate all 8 publication-grade vector PDF + 300-DPI PNG figures for the
-Glypton-Dendron-H2 (Paper II) scientific monograph strictly from verified JSON
+"""Generate all 10 publication-grade vector PDF + 300-DPI PNG figures for the
+Glypton-Dendron-H2 (Paper II v2.0.0) scientific monograph strictly from verified JSON
 ledgers in results/ and fresh Lean 4.36.0 verification logs in lean/.
 
 Author: Luis Eduardo Agreda Gonzalez (Independent Researcher, ORCID: 0009-0005-0761-9337)
@@ -746,6 +746,248 @@ def fig8_lean4_ledger():
     save_fig(fig, "fig8_lean4_verification_ledger")
 
 
+# =============================================================================
+# FIG 9: Fused 3-Stage OpenAI Triton WY Kernel & 154M BF16 CUDA Scaling (RTX 4090)
+# =============================================================================
+def fig9_triton_wy_kernel_benchmark():
+    tr = load_json("resultados_runpod_4090_triton.json")
+    th = load_json("resultados_track_h_150m.json")
+    km = tr["kernel_micro_bench"]
+    fm = tr["full_model_25m_bench"]
+    s150 = th["cuda_150m_scaling"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.55))
+
+    # Panel A: Kernel Micro-Benchmark (L=512..16384, B=4, H=4, dh=128, BF16 RTX 4090)
+    Lk = [r["L"] for r in km]
+    xk = np.arange(len(Lk))
+    ms_unf = [r["unfused_ms"] for r in km]
+    ms_iee = [r["triton_ieee_ms"] for r in km]
+    ms_tf32 = [r["triton_tf32_ms"] for r in km]
+    ms_sdpa = [r["sdpa_ms"] for r in km]
+
+    ax1.semilogy(xk, ms_unf, "--x", color=C_CRIM, lw=1.9, ms=6.0, label="Un-fused PyTorch WY loop")
+    ax1.semilogy(xk, ms_iee, "-^", color=C_AMBER, lw=1.8, ms=5.5, label="Fused Triton WY (IEEE FP32, 3.1-3.4x)")
+    ax1.semilogy(xk, ms_tf32, "-o", color=C_TEAL, lw=2.3, ms=6.2, label="Fused Triton WY (TF32 TC, 7.8-24.9x)")
+    ax1.semilogy(xk, ms_sdpa, "--s", color=C_NAVY, lw=1.9, ms=5.4, label="PyTorch Flash/SDPA (quadratic)")
+
+    ax1.annotate("24.9x vs unfused\n(0.79 vs 19.8 ms)", xy=(2, ms_tf32[2]), xytext=(0.45, 0.14),
+                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.15),
+                 fontsize=7.2, fontweight="bold", color=C_TEAL,
+                 bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=C_TEAL, alpha=0.95, lw=0.8))
+    ax1.annotate("20.3x vs unfused\n1.11x of SDPA (7.89 vs 7.09 ms)", xy=(5, ms_tf32[5]), xytext=(2.85, 0.055),
+                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.15, connectionstyle="arc3,rad=0.18"),
+                 fontsize=7.1, fontweight="bold", color=C_DARK,
+                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#E6F4F1", edgecolor=C_TEAL, alpha=0.96, lw=0.85))
+
+    ax1.set_xticks(xk)
+    ax1.set_xticklabels([f"{L:,}" for L in Lk], fontsize=7.8)
+    ax1.set_xlabel("Sequence Length L (B=4, H=4, d_h=128, RTX 4090 BF16)")
+    ax1.set_ylabel("Kernel Latency (ms, log scale, lower is better)")
+    ax1.set_ylim(0.014, 340)
+    ax1.set_title("(a) 3-Stage Fused Triton WY Kernel Micro-Benchmark")
+    ax1.legend(loc="upper left", fontsize=7.0)
+
+    # Panel B: End-to-End 25.5M BF16 Training Speedup + 154M BF16 Forward & State Ratio
+    Lf = [r["L"] for r in fm]
+    xf = np.arange(len(Lf))
+    w = 0.25
+    tok_unf = [r["models"]["dendron_unfused"]["train_tok_s"] / 1e3 for r in fm]
+    tok_tf32 = [r["models"]["dendron_triton_tf32"]["train_tok_s"] / 1e3 for r in fm]
+    tok_trf = [r["models"]["transformer_25m"]["train_tok_s"] / 1e3 for r in fm]
+    spds = [r["models"]["dendron_unfused"]["train_step_ms"] / r["models"]["dendron_triton_tf32"]["train_step_ms"] for r in fm]
+
+    b1 = ax2.bar(xf - w, tok_unf, width=w, color=C_CRIM, edgecolor=C_DARK, lw=0.65, label="25.5M Un-fused Train (k tok/s)")
+    b2 = ax2.bar(xf, tok_tf32, width=w, color=C_TEAL, edgecolor=C_DARK, lw=0.65, label="25.5M Triton-TF32 Train (k tok/s)")
+    b3 = ax2.bar(xf + w, tok_trf, width=w, color=C_NAVY, alpha=0.82, edgecolor=C_DARK, lw=0.65, label="25.4M Transformer Train (k tok/s)")
+
+    for idx_b, (rect, sp) in enumerate(zip(b2, spds)):
+        h = rect.get_height()
+        if idx_b == len(spds) - 1:
+            ax2.annotate(f"{sp:.1f}x", xy=(rect.get_x() + rect.get_width() / 2, h),
+                         xytext=(rect.get_x() - 0.10, h + 38),
+                         arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0),
+                         ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=C_TEAL)
+        else:
+            ax2.text(rect.get_x() + rect.get_width() / 2, h + 5.5, f"{sp:.1f}x",
+                     ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=C_TEAL)
+
+    # Overlay 154M real BF16 forward throughput on same k tok/s axis (L=1024..8192)
+    s150_match = [r for r in s150 if r["L"] in Lf]
+    d150_tok = [r["dendron_h2_150m"]["tok_s"] / 1e3 for r in s150_match]
+    t150_tok = [r["transformer_150m"]["tok_s"] / 1e3 for r in s150_match]
+    ax2.plot(xf, d150_tok, "-D", color=C_MINT, lw=2.0, ms=5.5, label="154M Dendron-H2 Fwd (111->106k)")
+    ax2.plot(xf, t150_tok, "--o", color=C_PURP, lw=1.7, ms=5.0, label="154M Transformer Fwd (298->134k)")
+
+    ax2.text(0.985, 0.98,
+             "RTX 4090 BF16 Systems Gains:\n"
+             "  25.5M Train VRAM: 5.78 -> 4.43 GB (-23.3%)\n"
+             "  25.5M @8K: 3.7k -> 115.0k tok/s (30.8x!)\n"
+             "  154M @8K state: 100.5 vs 384.0 MB (3.82x)\n"
+             "  154M @8K latency gap: 1.26x (77 vs 61 ms)",
+             transform=ax2.transAxes, va="top", ha="right", fontsize=6.6,
+             bbox=dict(boxstyle="round,pad=0.28", facecolor="#F8FAFC", edgecolor=C_TEAL, lw=0.9))
+
+    ax2.set_xticks(xf)
+    ax2.set_xticklabels([f"L={L:,}\n(B={r['B']})" for L, r in zip(Lf, fm)], fontsize=7.6)
+    ax2.set_xlabel("Context Length L (Fixed 8,192 tok/step Train | Real 154M Fwd)")
+    ax2.set_ylabel("Throughput (k tokens/sec, higher is better)")
+    ax2.set_ylim(0, 465)
+    ax2.set_title("(b) End-to-End 25.5M Training Speedup & 154M CUDA Scaling")
+    ax2.legend(loc="upper left", fontsize=6.45)
+
+    fig.tight_layout()
+    save_fig(fig, "fig9_triton_wy_kernel_benchmark")
+
+
+# =============================================================================
+# FIG 10: Track H 154M Blind Sealed Benchmark (3,500 Pairs) & Dual Ablation
+# =============================================================================
+def fig10_scale_154m_sealed_and_ablation():
+    bl150 = load_json("resultados_blind_sealed_150m.json")
+    th = load_json("resultados_track_h_150m.json")
+
+    md = bl150["models"]["dendron_h2_150m"]["sealed_mara_nilo"]
+    mt = bl150["models"]["transformer_150m"]["sealed_mara_nilo"]
+    m0a = bl150["models"]["dendron_150m_ablate_no_global_attn"]["sealed_mara_nilo"]
+    m0d = bl150["models"]["dendron_150m_ablate_no_dendron"]["sealed_mara_nilo"]
+    mc = bl150["paired_significance_dendron_vs_transformer"]
+    hd = th["dendron_h2_150m"]["final_heldout_dist_2048"]["d1800"]
+    ht = th["transformer_150m"]["final_heldout_dist_2048"]["d1800"]
+    h0a = th["dendron_h2_150m"]["ablated_global_attn_dist_2048"]["d1800"]
+    mc_d18 = th["mcnemar_heldout_dist_2048"]["d1800"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.65), gridspec_kw={"width_ratios": [1.35, 1.05]})
+
+    # Panel A: 154M Sealed 3,500-Pair Families + Heldout d1800 (with 0-Attn overlay!)
+    def extract_entry(obj, key):
+        if key == "OVERALL_SUM":
+            d = obj["official_sum"]
+        elif key == "OVERALL_QA":
+            d = obj["diag_qa"]
+        elif key == "d1024":
+            d = obj["memoria_by_distance_sum"]["d1024"]
+        else:
+            d = obj["by_family_sum"][key]
+        v = d["both_ok"] * 100.0
+        lo, hi = d["both_ok_ci95"]
+        return v, (v - lo * 100.0), (hi * 100.0 - v)
+
+    cats = [
+        ("OVERALL_SUM", "Sealed\nMN_sum\n(3,250)", mc["overall_sum"]),
+        ("OVERALL_QA", "Sealed\nMN_qa\n(3,250)", mc["overall_qa"]),
+        ("actualizacion_estado", "Sealed\nState Upd.\n(250)", mc["by_family_sum"]["actualizacion_estado"]),
+        ("composicion_y_negacion", "Sealed\nNegation\n(250)", mc["by_family_sum"]["composicion_y_negacion"]),
+        ("d1024", "Sealed\nd1024\n(500)", mc["by_distance_sum"]["d1024"]),
+        ("d1800_HELDOUT", "Heldout\nd1800\n(50, 2K)", mc_d18),
+    ]
+
+    xs = np.arange(len(cats))
+    w = 0.25
+    d_vals, d_lo, d_hi = [], [], []
+    t_vals, t_lo, t_hi = [], [], []
+    a_vals, a_lo, a_hi = [], [], []
+
+    for key, _, _ in cats:
+        if key == "d1800_HELDOUT":
+            for src, vl, lo_l, hi_l in [(hd, d_vals, d_lo, d_hi), (ht, t_vals, t_lo, t_hi), (h0a, a_vals, a_lo, a_hi)]:
+                v = src["both_ok"] * 100.0
+                lo, hi = src["ci95"]
+                vl.append(v); lo_l.append(v - lo * 100.0); hi_l.append(hi * 100.0 - v)
+        else:
+            for src, vl, lo_l, hi_l in [(md, d_vals, d_lo, d_hi), (mt, t_vals, t_lo, t_hi), (m0a, a_vals, a_lo, a_hi)]:
+                v, lo, hi = extract_entry(src, key)
+                vl.append(v); lo_l.append(lo); hi_l.append(hi)
+
+    ax1.bar(xs - w, d_vals, width=w, color=C_TEAL, edgecolor=C_DARK, lw=0.65,
+            yerr=[d_lo, d_hi], capsize=2.2, error_kw={"lw": 0.9, "color": C_DARK},
+            label="Dendron-H2-150M (9+3, 0.25x KV)")
+    ax1.bar(xs, t_vals, width=w, color=C_NAVY, edgecolor=C_DARK, lw=0.65,
+            yerr=[t_lo, t_hi], capsize=2.2, error_kw={"lw": 0.9, "color": C_DARK},
+            label="Transformer-150M (12 Attn, 1.00x KV)")
+    ax1.bar(xs + w, a_vals, width=w, color=C_AMBER, edgecolor=C_DARK, lw=0.65,
+            yerr=[a_lo, a_hi], capsize=2.2, error_kw={"lw": 0.9, "color": C_DARK},
+            label="Dendron-150M (0 Attn Ablated!)")
+
+    for i, (_, _, stat) in enumerate(cats):
+        diff = stat["diff_pp"]
+        st = sig_stars(stat["mcnemar_exact_p"])
+        top_y = max(d_vals[i] + d_hi[i], t_vals[i] + t_hi[i], a_vals[i] + a_hi[i])
+        col = C_TEAL if diff > 0.5 else (C_NAVY if diff < -0.5 else C_SLATE)
+        ax1.text(xs[i] - w * 0.4, top_y + 2.5, f"{diff:+.1f}pp\n({st})", ha="center", va="bottom",
+                 fontsize=6.6, fontweight="bold", color=col)
+
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels([lbl for _, lbl, _ in cats], fontsize=7.4)
+    ax1.set_ylabel("Exact Pair Accuracy (both-ok %, 95% Wilson CI)")
+    ax1.set_ylim(0, 114)
+    ax1.set_title("(a) Paired 154M Blind Sealed Benchmark & 2048-ctx d1800")
+    ax1.legend(loc="upper left", fontsize=6.75)
+
+    # Panel B: 154M Dual Causal Ablation on Untouched Sealed Test Suite
+    ab_cats = ["Full 9+3\nDendron\n(154M)", "No 3 Global\n(0 Attn!)\n(154M)", "No 9 Dendrons\n(3 Attn only)\n(154M)", "Full 12 Attn\nTransformer\n(154M)"]
+    xa = np.arange(len(ab_cats))
+    mn_sum_a = [
+        md["official_sum"]["both_ok"] * 100.0,
+        m0a["official_sum"]["both_ok"] * 100.0,
+        m0d["official_sum"]["both_ok"] * 100.0,
+        mt["official_sum"]["both_ok"] * 100.0,
+    ]
+    mn_qa_a = [
+        md["diag_qa"]["both_ok"] * 100.0,
+        m0a["diag_qa"]["both_ok"] * 100.0,
+        m0d["diag_qa"]["both_ok"] * 100.0,
+        mt["diag_qa"]["both_ok"] * 100.0,
+    ]
+    wiki_2k = [
+        bl150["models"]["dendron_h2_150m"]["sealed_bpb_2048"]["wiki_test"]["bpb"],
+        bl150["models"]["dendron_150m_ablate_no_global_attn"]["sealed_bpb_2048"]["wiki_test"]["bpb"],
+        bl150["models"]["dendron_150m_ablate_no_dendron"]["sealed_bpb_2048"]["wiki_test"]["bpb"],
+        bl150["models"]["transformer_150m"]["sealed_bpb_2048"]["wiki_test"]["bpb"],
+    ]
+
+    wa = 0.34
+    bars_s = ax2.bar(xa - wa / 2, mn_sum_a, width=wa, color=[C_TEAL, C_AMBER, C_CRIM, C_NAVY],
+                     edgecolor=C_DARK, lw=0.7, label="Sealed MN_sum (%)")
+    bars_q = ax2.bar(xa + wa / 2, mn_qa_a, width=wa, color=[C_MINT, "#E6A942", "#E67E73", C_BLUE],
+                     edgecolor=C_DARK, lw=0.7, alpha=0.92, label="Sealed MN_qa (%)")
+    for b in list(bars_s) + list(bars_q):
+        h = b.get_height()
+        ax2.text(b.get_x() + b.get_width() / 2, h + 1.2, f"{h:.1f}%", ha="center", va="bottom",
+                 fontsize=6.6, fontweight="bold")
+
+    ax2_r = ax2.twinx()
+    ax2_r.spines["top"].set_visible(False)
+    ax2_r.plot(xa, wiki_2k, "-D", color=C_PURP, lw=1.9, ms=6.0, label="Sealed wiki_test @2048 BPB (right, ↓)")
+    for i, wv in enumerate(wiki_2k):
+        y_off = 9 if i == 2 else -14
+        ax2_r.annotate(f"{wv:.3f}", (xa[i], wv), xytext=(0, y_off), textcoords="offset points",
+                       ha="center", fontsize=7.0, fontweight="bold", color=C_PURP,
+                       bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88))
+    ax2_r.set_ylabel("Sealed wiki_test BPB (2048-ctx, lower is better)", color=C_PURP, fontsize=8.3)
+    ax2_r.tick_params(axis="y", colors=C_PURP)
+    ax2_r.set_ylim(0.95, 3.18)
+
+    p2s = bl150["phase2_v3_sealed_audit"]["sealed_test_drift"]
+    ax2.text(0.50, 0.98,
+             f"154M Sealed wiki @1024: 1.136 vs 1.150 (-0.0144 bpb)\n"
+             f"Phase2-V3 (11 comps, 0-BP): wiki {p2s['wiki_test']['drift_bpb']:+.4f} | exp {p2s['explicaciones_test']['drift_bpb']:+.4f}",
+             transform=ax2.transAxes, va="top", ha="center", fontsize=6.45, fontweight="bold", color=C_DARK,
+             bbox=dict(boxstyle="round,pad=0.25", facecolor="#F4FBF6", edgecolor=C_EMER, lw=0.85))
+
+    ax2.set_xticks(xa)
+    ax2.set_xticklabels(ab_cats, fontsize=7.3)
+    ax2.set_ylabel("Sealed Mara/Nilo Accuracy (both-ok %)")
+    ax2.set_ylim(0, 84)
+    ax2.set_title("(b) 154M Dual Ablation: 0-Attn Keeps 41.9% QA & 1.159 bpb!")
+    h1, l1 = ax2.get_legend_handles_labels()
+    h2, l2 = ax2_r.get_legend_handles_labels()
+    ax2.legend(h1 + h2, l1 + l2, loc="upper left", bbox_to_anchor=(0.01, 0.855), fontsize=6.35, ncol=1)
+
+    fig.tight_layout()
+    save_fig(fig, "fig10_scale_154m_sealed_and_ablation")
+
+
 def main():
     fig1_architecture()
     fig2_local_wall_and_lineage()
@@ -755,7 +997,9 @@ def main():
     fig6_kv_and_cuda_scaling()
     fig7_phase2_and_telemetry()
     fig8_lean4_ledger()
-    print("\nAll 8 publication-grade figures (PDF + 300-DPI PNG) generated cleanly!")
+    fig9_triton_wy_kernel_benchmark()
+    fig10_scale_154m_sealed_and_ablation()
+    print("\nAll 10 publication-grade figures (PDF + 300-DPI PNG) generated cleanly!")
 
 
 if __name__ == "__main__":

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "glypton-dendron-h2"
-version = "1.0.0"
-description = "Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation"
+version = "2.0.0"
+description = "Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Fused OpenAI Triton WY Gated DeltaNet Kernel, Paired 154M Scaling, and Zero-Backprop Continual Adaptation"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Luis Eduardo Agreda Gonzalez", email = "luisagreda.ai@gmail.com" }]

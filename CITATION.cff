@@ -2,16 +2,22 @@ cff-version: 1.2.0
 message: "If you use Glypton-Dendron-H2, its formal Lean 4 proofs, or its experimental suite in your research, please cite it as below."
 type: software
 title: "Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation"
-version: 1.0.0
-doi: "10.5281/zenodo.25738856"
-date-released: 2026-12-29
+version: 2.0.0
+doi: "10.5281/zenodo.25846258"
+date-released: 2026-12-31
 license: MIT
-url: "https://doi.org/10.5281/zenodo.25738856"
+url: "https://doi.org/10.5281/zenodo.25846258"
 repository-code: "https://github.com/luisagreda-aidev/glypton-dendron-h2"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25738856"
-    description: "Zenodo archival preprint and release bundle for Glypton-Dendron-H2 v1.0.0"
+    value: "10.5281/zenodo.25846258"
+    description: "Zenodo archival preprint and release bundle for Glypton-Dendron-H2 v2.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25738855"
+    description: "Zenodo Concept DOI representing all versions of Glypton-Dendron-H2"
+  - type: url
+    value: "https://huggingface.co/luisagreda-aidev/glypton-dendron-h2-150m-trackh"
+    description: "Public 154M Track H checkpoints (Dendron-H2-150M, Transformer-150M, Phase2BankV3)"
 authors:
   - family-names: "Agreda Gonzalez"
     given-names: "Luis Eduardo"

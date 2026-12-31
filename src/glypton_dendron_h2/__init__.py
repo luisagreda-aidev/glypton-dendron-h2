@@ -20,7 +20,7 @@ from .triton_wy_deltanet import HAS_TRITON, fused_wy_gated_deltanet, triton_dcaa
 from .optim import polar_express_tensor, MuonHybridOpt
 from .eval_stats import wilson_ci95, exact_mcnemar, score_candidates_batched, eval_bpb_full
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 __all__ = [
     "ByteBpeTokenizer",

@@ -1,11 +1,13 @@
 {
   "title": "Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation",
-  "doi": "10.5281/zenodo.25738856",
-  "zenodo_record_id": 25738856,
-  "zenodo_url": "https://zenodo.org/records/25738856",
+  "doi": "10.5281/zenodo.25846258",
+  "zenodo_record_id": 25846258,
+  "zenodo_url": "https://zenodo.org/records/25846258",
+  "concept_doi": "10.5281/zenodo.25738855",
+  "previous_version_doi": "10.5281/zenodo.25738856",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-29",
+  "publication_date": "2026-12-31",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",
@@ -13,16 +15,17 @@
       "orcid": "0009-0005-0761-9337"
     }
   ],
-  "description": "We introduce Glypton-Dendron-H2 v3, a dual-phase hybrid active-dendrite language model (25.53M parameters, 6 DendronM2+SwiGLU layers with negative-eigenvalue Gated DeltaNet memory and non-monotonic dCaAP activations interleaved with 2 Global Attention layers, exact 0.25x KV-cache vs. iso-parameter Transformer-25M) paired with a strictly zero-backprop, SHA-256 base-immutable Phase-2 continual learning bank. After establishing the Local Temporal-Credit Wall in pure-Rust online benchmarks (e-prop and UORO flatlining at 0.0% on long-gap associative retrieval vs. 55.5%/53.0% under BPTT), we evaluate frozen 85M and 180M from-scratch checkpoints once on completely untouched sealed test benchmarks (3,500 Mara/Nilo v2 pairs with 0% entity overlap + 3 full Spanish test corpora). Scaling from 85M to 180M tokens produces a decisive architectural crossover: Transformer-25M stagnates (37.02% -> 36.65%) while Dendron-H2 v3 surges +9.30 pp (33.32% -> 42.62%), outperforming Transformer-25M across sealed wiki_test (-0.0219 bpb), overall MN_sum (+5.97 pp, exact McNemar p=2.39e-11), MN_qa (+5.88 pp, p=1.29e-22), state updates (+30.00 pp, p=1.20e-12), identity/roles (+14.80 pp, p=3.92e-16), in-context learning (2.64x, p=2.94e-3), d64/d256 (+5.4/+5.2 pp), and d1024 (15.2% vs. 3.6%, 4.22x, p=4.33e-12), while acquiring four new domains with 0-BP and +0.0019 bpb sealed wiki_test drift. Core mathematical properties are machine-verified in 55 standalone Lean 4.36.0 theorems (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 6/6 negative controls rejected). Bilingual English and Spanish monographs (15 pages each, 8 vector figures), modular PyTorch source code, 11/11 unit tests, audited JSON ledgers, and standalone Lean 4 proofs are included.",
+  "description": "Version 2.0.0 extends Glypton-Dendron-H2 with a custom 3-stage fused OpenAI Triton WY Gated DeltaNet kernel (30.8x training speedup, -23.3% VRAM), paired 6x parameter scaling to 154M parameters at 2048-token context (Track H, weights public on Hugging Face Hub), a single official blind sealed evaluation at 154M across 3,500 untouched counterfactual pairs and three full Spanish test corpora, and Phase2BankV3 zero-backprop continual auditing.\n\nWe confront scaling biophysical active dendrites (Paper I, doi:10.5281/zenodo.25709170) into autoregressive natural-language modeling across two parameter scales (25.5M and 154.0M) and report six empirical, systems, and formal findings: (1) The Local Temporal-Credit Wall (C-Val-1..4): online local credit (e-prop, UORO) flatlines at 0.0% on long-gap associative retrieval where identical-architecture BPTT reaches 55.5%/53.0%, motivating a Two-Phase Dual-Dendrite paradigm; (2) 3:1 Hybrid Active-Dendrite Backbone (6+2 at 25.53M; 9+3 at 154.02M; exact 0.25x KV-cache, 100% SwiGLU FFN parity, negative-eigenvalue Householder Gated DeltaNet with exact WY solve_triangular, non-monotonic dCaAP, AMPA->NMDA decay, MuonHybridOpt with 0 rollbacks); (3) 25.5M Blind Sealed Scaling Crossover (85M -> 180M): Transformer-25M stagnates (37.02% -> 36.65%) while Dendron-H2 surges +9.30 pp (33.32% -> 42.62%), beating Transformer-25M on sealed wiki_test (-0.0219 bpb), overall MN_sum (+5.97 pp, p=2.39e-11), MN_qa (+5.88 pp, p=1.29e-22), state updates (+30.00 pp), roles (+14.80 pp), ICL (2.64x), and d1024 (15.20% vs 3.60%, 4.22x, p=4.33e-12); (4) Zero-Backprop Phase-2 Continual Adaptation (SHA-256 immutable base, +0.0019 / +0.0012 bpb sealed wiki_test drift) and 55 standalone Lean 4.36.0 theorems (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 6/6 negative controls rejected); (5) Fused 3-Stage OpenAI Triton WY Kernel (17/17 RTX 4090 parity tests): 7.83x-24.92x micro-bench speedup (1.11x of Flash/SDPA at L=16,384) and 5.51x-30.77x full 25.5M BF16 training speedup with -23.3% VRAM; (6) Paired 154M Scaling (Track H, 250M tok @ 2048-ctx) & 0-Attention Discovery: Dendron-H2-150M sustains 106.0k tok/s at 8K (1.26x Transformer latency) with 3.82x smaller total state (100.5 vs 384.0 MB), beats Transformer-150M on sealed wiki_test (1.1357 vs 1.1501 @1024; 1.1234 vs 1.1347 @2048), dominates sealed state updates (84.0% vs 54.4%, +29.6 pp, p=1.17e-12) and held-out d1800 (86.0% vs 60.0%, +26.0 pp, p=2.35e-3), ties MN_qa and negation, and retains 41.85% sealed MN_qa (exceeding the full 12-layer Transformer) and 1.1591 bpb with all 3/3 Global Attention layers muted—while candidly diagnosing why 1.62 tok/param Chinchilla under-training leaves Transformer-150M ahead on sealed OOD surface-form copy (MN_sum 54.15% vs 44.18%, ICL, d1024). Bilingual English and Spanish monographs (19 pages each, 10 vector figures), modular PyTorch + Triton code, 17/17 tests, 12 audited JSON ledgers, and 55 Lean 4 proofs are included.",
   "access_right": "open",
   "license": "mit",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "language": "eng",
   "languages": ["eng", "spa"],
   "keywords": [
     "active dendrites",
     "hybrid language models",
     "gated deltanet",
+    "triton kernel",
     "negative eigenvalues",
     "kv-cache compression",
     "continual learning",
@@ -35,7 +38,8 @@
     "muon optimizer",
     "glypton",
     "neuro-inspired ai",
-    "dual-phase learning"
+    "dual-phase learning",
+    "154M parameter scaling"
   ],
   "software": {
     "repository_url": "https://github.com/luisagreda-aidev/glypton-dendron-h2",
@@ -47,6 +51,11 @@
       "identifier": "https://github.com/luisagreda-aidev/glypton-dendron-h2",
       "relation": "isSupplementedBy",
       "resource_type": "software"
+    },
+    {
+      "identifier": "https://huggingface.co/luisagreda-aidev/glypton-dendron-h2-150m-trackh",
+      "relation": "isSupplementedBy",
+      "resource_type": "model"
     },
     {
       "identifier": "10.5281/zenodo.25709170",

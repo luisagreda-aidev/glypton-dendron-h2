@@ -51,7 +51,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\gdh{}: Modelos de Lenguaje Dendr\'iticos en Dos Fases y 55 Pruebas Lean~4}}
+\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\gdh{} v2.0.0: Modelos Dendr\'iticos, Kernel Triton WY y Escalado 154M}}
 \fancyhead[R]{\footnotesize\textcolor{gray!75!black}{L.\ E.\ Agreda Gonzalez}}
 \fancyfoot[C]{\footnotesize\thepage}
 
@@ -64,8 +64,8 @@
   Dendritas Activas en Dos Fases con KV-Cache 4$\times$ Menor,\\[0.16em]
   Memoria Gated DeltaNet de Autovalores Negativos y Adaptaci\'on 0-BP\par}
   \vspace{0.3em}
-  {\large\itshape Del Muro del Cr\'edito Temporal Local al Escalado 6+2 con 8/8 FFNs,\\
-  Evaluaci\'on Ciega Sellada sobre 3.500 Pares Contrafactuales y 55 Pruebas en Lean~4.36.0\par}
+  {\large\itshape Del Muro del Cr\'edito Local al Kernel Triton WY Fusionado (30,8$\times$ Aceleraci\'on),\\
+  Escalado Emparejado 25,5M--154M, Evaluaci\'on Ciega Sellada (3.500 Pares) y 55 Pruebas Lean~4.36.0\par}
   \vspace{0.55em}
   {\large\bfseries Luis Eduardo Agreda Gonzalez\par}
   \vspace{0.15em}
@@ -73,27 +73,27 @@
   \vspace{0.12em}
   {\small\texttt{ORCID: \href{https://orcid.org/0009-0005-0761-9337}{0009-0005-0761-9337}} \;\;|\;\; \texttt{Correo: \href{mailto:luisagreda.ai@gmail.com}{luisagreda.ai@gmail.com}}\par}
   \vspace{0.10em}
-  {\small\texttt{Repositorio de C\'odigo Abierto: \href{https://github.com/luisagreda-aidev/glypton-dendron-h2}{https://github.com/luisagreda-aidev/glypton-dendron-h2}}\par}
+  {\small\texttt{C\'odigo: \href{https://github.com/luisagreda-aidev/glypton-dendron-h2}{github.com/luisagreda-aidev/glypton-dendron-h2}} \;\;|\;\; \texttt{Pesos 154M: \href{https://huggingface.co/luisagreda-aidev/glypton-dendron-h2-150m-trackh}{HF Hub}}\par}
   \vspace{0.10em}
   {\small\texttt{Art\'iculo Compa\~nero~I: \href{https://doi.org/10.5281/zenodo.25709170}{doi:10.5281/zenodo.25709170}} \;\;|\;\; \texttt{PWTP: \href{https://doi.org/10.5281/zenodo.25706322}{doi:10.5281/zenodo.25706322}}\par}
   \vspace{0.15em}
-  {\small\texttt{DOI Zenodo: \href{https://doi.org/10.5281/zenodo.25738856}{10.5281/zenodo.25738856}} \;\;|\;\; 29 de diciembre de 2026\par}
+  {\small\texttt{Versi\'on 2.0.0} \;\;|\;\; \texttt{DOI Zenodo: \href{https://doi.org/10.5281/zenodo.25846258}{10.5281/zenodo.25846258}} \;\;|\;\; \texttt{v1.0.0: \href{https://doi.org/10.5281/zenodo.25738856}{10.5281/zenodo.25738856}} \;\;|\;\; 31 de diciembre de 2026\par}
 \end{center}
 \vspace{-0.45em}
 
 \begin{abstract}\footnotesize
 \noindent
 En nuestra monograf\'ia compa\~nera (\gd{}, \texttt{doi:10.5281/zenodo.25709170}), las dendritas activas biof\'isicas alcanzaron un $98{,}11\%$ de precisi\'on continua sin identificadores de tarea ni \emph{replay} a lo largo de $200$ tareas vectoriales secuenciales sin retropropagaci\'on, se\~nalando con transparencia que escalar esta computaci\'on al \emph{modelado autorregresivo de lenguaje natural} quedaba pendiente.
-Abordamos directamente ese desaf\'io y reportamos cuatro hallazgos emp\'iricos, arquitect\'onicos y formales:
-\textbf{(1)~El Muro del Cr\'edito Temporal Local (\texttt{C-Val-1..4}):} En pruebas controladas en Rust puro, el cr\'edito local en l\'inea insesgado (\textsf{UORO}) resuelve la inducci\'on corta con limpieza ($100\%$ de acierto exacto $4/4$ en $3/3$ semillas), pero en recuperaci\'on asociativa con separaci\'on larga ($d{=}16, 64$ tokens), \emph{todas} las variantes locales (\textsf{e-prop} y \textsf{UORO} con decaimientos $0{,}99$ y $0{,}996$) quedan clavadas en \textbf{$0{,}0\%$} ($95{,}2\%$--$98{,}5\%$ de colapso a la misma letra), mientras la arquitectura \textsf{DendronM2} id\'entica entrenada con BPTT rompe simetr\'ia limpiamente (\textbf{$55{,}5\% / 53{,}0\%$}).
+Abordamos ese desaf\'io en dos escalas ($25{,}5\text{M}$ y $154{,}0\text{M}$ par\'ametros) y reportamos seis hallazgos emp\'iricos, de sistemas y formales:
+\textbf{(1)~El Muro del Cr\'edito Temporal Local (\texttt{C-Val-1..4}):} En pruebas controladas en Rust puro, el cr\'edito local en l\'inea insesgado (\textsf{UORO}) resuelve la inducci\'on corta con limpieza ($100\%$ de acierto exacto $4/4$ en $3/3$ semillas), pero en recuperaci\'on asociativa larga ($d{=}16, 64$ tokens), \emph{todas} las variantes locales (\textsf{e-prop} y \textsf{UORO} con decaimientos $0{,}99$ y $0{,}996$) quedan clavadas en \textbf{$0{,}0\%$} ($95{,}2\%$--$98{,}5\%$ de colapso a la misma letra), mientras la arquitectura \textsf{DendronM2} id\'entica con BPTT rompe simetr\'ia limpiamente (\textbf{$55{,}5\% / 53{,}0\%$}).
 Esto refuta el preentrenamiento puramente local en l\'inea para inducci\'on ling\"u\'istica larga y motiva un paradigma \textbf{Dual-Dendron en Dos Fases}.
-\textbf{(2)~Arquitectura (\gdh{} v3, $25{,}53\text{M}$ par\'ametros, $0{,}25\times$ KV-Cache):} Mediante ablaciones controladas a lo largo de las Pistas~C--G (diagnosticando muletas de ventana deslizante, cancelaci\'on de Neumann, intoxicaci\'on sint\'etica al $50\%$ y ausencia de FFNs), convergemos en una espina h\'ibrida $6{+}2$: seis capas \textsf{DendronM2BlockV2} ($H{=}4$, $d_h{=}128$, cables multirretardo $d{\in}\{1,2,4,8\}$, convoluciones causales de 4 tomas, ramas de valor no mon\'otonas $\dcaap(z)=\tanh(z)+0{,}25\,z\,e^{-z^2/2}$, Gated DeltaNet WY triangular inferior exacta mediante \texttt{solve\_triangular} con autovalores negativos de Householder $\beta_t \in (0, 2)$ y decaimiento logar\'itmico AMPA$\to$NMDA, coincidencia apical-basal homeost\'atica y FFNs SwiGLU completos) intercaladas con solo \textbf{dos} capas de Atenci\'on Global RoPE (\texttt{L2, L6}, \textbf{KV-cache exactamente $4{,}0\times$ menor}, $8/8$ FFNs SwiGLU), entrenadas desde cero a contexto de $1.024$ tokens con \textsf{MuonHybridOpt} ($0$ NaNs, $0$ rollbacks).
-\textbf{(3)~Evaluaci\'on Ciega Sellada \'Unica y Cruce de Escalado ($3.500$ Pares Intactos + $3$ Corpus de Prueba):} Congelando los modelos entrenados desde cero a $85\text{M}$ tokens (Pista~F) y $180\text{M}$ tokens (Pista~G) junto al comparador isoparam\'etrico \textsf{Transformer-25M} ($25{,}44\text{M}$, $8$ capas globales), abrimos \emph{una sola vez} el banco sellado intacto (\texttt{banco\_mara\_nilo\_v2\_sellado.json}: $3.500$ pares, $688$ esqueletos v2 in\'editos, $0\%$ de solapamiento de entidades/pseudopalabras/lugares; m\'as el $100\%$ de \texttt{wiki\_test}, \texttt{relatos\_test} y \texttt{explicaciones\_test}).
-A $85\text{M}$ tokens, \gdh{} ya lidera en \texttt{wiki\_test} sellado ($1{,}3148$ vs.\ $1{,}3446$\,bpb) y en $d{=}1024$ ($15{,}0\%$ vs.\ $9{,}6\%$, $p{=}6{,}11{\times}10^{-3}$), mientras \textsf{Transformer-25M} aventaja en el \texttt{MN\_sum} sellado global ($37{,}02\%$ vs.\ $33{,}32\%$).
-Escalar $2{,}1\times$ a \textbf{$180\text{M}$ tokens} dispara un \textbf{cruce arquitect\'onico decisivo}: \textsf{Transformer-25M} se estanca ($37{,}02\% \to 36{,}65\%$) mientras \gdh{} salta \textbf{$+9{,}30$\,pp} ($33{,}32\% \to \mathbf{42{,}62\%}$), venciendo a \textsf{Transformer-25M} en \texttt{wiki\_test} sellado (\textbf{$1{,}2209$} vs.\ $1{,}2428$\,bpb, $-0{,}0219$\,bpb), \texttt{MN\_sum} global (\textbf{$42{,}62\%$} vs.\ $36{,}65\%$, $+5{,}97$\,pp, McNemar exacto $p{=}2{,}39{\times}10^{-11}$), \texttt{MN\_qa} (\textbf{$38{,}28\%$} vs.\ $32{,}40\%$, $+5{,}88$\,pp, $p{=}1{,}29{\times}10^{-22}$), actualizaci\'on de estado (\textbf{$65{,}60\%$} vs.\ $35{,}60\%$, $+30{,}00$\,pp, $p{=}1{,}20{\times}10^{-12}$), roles (\textbf{$66{,}60\%$} vs.\ $51{,}80\%$, $+14{,}80$\,pp, $p{=}3{,}92{\times}10^{-16}$), ICL (\textbf{$11{,}60\%$} vs.\ $4{,}40\%$, $2{,}64\times$, $p{=}2{,}94{\times}10^{-3}$), $d{=}64$ ($+5{,}40$\,pp), $d{=}256$ ($+5{,}20$\,pp), $d{=}1024$ (\textbf{$15{,}20\%$} vs.\ $3{,}60\%$, \textbf{$4{,}22\times$}, $p{=}4{,}33{\times}10^{-12}$) y abstenci\'on ante informaci\'on ausente ($4{,}608$ vs.\ $2{,}700$), reportando con transparencia las victorias del Transformer en negaci\'on sellada ($57{,}2\%$ vs.\ $44{,}0\%$) y $d{=}16$ ($45{,}8\%$ vs.\ $35{,}6\%$).
-Las ablaciones causales duales prueban que apagar los $6$ dendrones colapsa \texttt{wiki\_test} ($1{,}22 \to 2{,}81$\,bpb) y \texttt{MN\_sum} ($42{,}6\% \to 0{,}34\%$), mientras apagar ambas capas globales ($0$ atenci\'on) preserva \texttt{wiki\_test} $= 1{,}3281$\,bpb.
-\textbf{(4)~Adaptaci\'on Continua Fase-2 Sin Retropropagaci\'on y 55 Pruebas en Lean~4.36.0:} Congelando los pesos de Fase~1 (\texttt{SHA-256} inmutable), la compartimentaci\'on Fase-2 \texttt{0-BP / 0-$W^\top$} adquiere cuatro dominios secuenciales (\texttt{D1\_aero} $3{,}14 \to 0{,}67$, \texttt{D2\_clin} $2{,}49 \to 0{,}25$, \texttt{D3\_corp} $1{,}88 \to 0{,}42$\,bpb) con solo \textbf{$+0{,}0019$\,bpb} de deriva en \texttt{wiki\_test} sellado y transferencia positiva de $-0{,}0079$\,bpb en \texttt{explicaciones\_test}.
-Finalmente, \textbf{55 teoremas aut\'onomos en Lean~4.36.0} ($0$ Mathlib, $0$ \texttt{sorryAx}, $0$ \texttt{native\_decide}, $0$ \texttt{Classical.choice}, $6/6$ controles negativos falsificados rechazados) verifican formalmente la contracci\'on de Householder para $\beta \in [0, 2]$, el l\'imite exacto de explos\'ion $\beta > 2$, la unicidad WY, el cruce exacto de memoria $L^* = 73$ convergiendo a $4{,}0\times$ menos KV-cache, y la deriva nula y extinci\'on finita del cerrojo de meseta en Fase~2.
+\textbf{(2)~Arquitectura (\gdh{} v3, KV-Cache exactamente $0{,}25\times$):} Mediante ablaciones en las Pistas~C--G, convergemos en una espina h\'ibrida $3{:}1$ ($6{+}2$ capas en $25{,}53\text{M}$; $9{+}3$ capas en $154{,}02\text{M}$): bloques \textsf{DendronM2BlockV2} ($d_h{=}128$, cables multirretardo $d{\in}\{1,2,4,8\}$, convoluciones causales de 4 tomas, ramas no mon\'otonas $\dcaap(z)=\tanh(z)+0{,}25\,z\,e^{-z^2/2}$, Gated DeltaNet WY triangular inferior exacta con autovalores negativos de Householder $\beta_t \in (0, 2)$ y decaimiento AMPA$\to$NMDA, coincidencia apical-basal homeost\'atica y FFNs SwiGLU completos) intercalados con solo $25\%$ de capas de Atenci\'on Global RoPE (\textbf{KV-cache exactamente $4{,}0\times$ menor}, $100\%$ paridad SwiGLU), entrenados desde cero con \textsf{MuonHybridOpt} ($0$ NaNs, $0$ rollbacks).
+\textbf{(3)~Evaluaci\'on Ciega Sellada \'Unica y Cruce en $25{,}5\text{M}$ ($3.500$ Pares Intactos + $3$ Corpus de Prueba):} Al escalar $2{,}1\times$ de $85\text{M}$ a $180\text{M}$ tokens desde cero sobre el banco sellado intacto (\texttt{banco\_mara\_nilo\_v2\_sellado.json}, $0\%$ solapamiento de entidades/esqueletos), se produce un \textbf{cruce arquitect\'onico decisivo}: \textsf{Transformer-25M} se estanca ($37{,}02\% \to 36{,}65\%$) mientras \gdh{} salta \textbf{$+9{,}30$\,pp} ($33{,}32\% \to \mathbf{42{,}62\%}$), venciendo a \textsf{Transformer-25M} en \texttt{wiki\_test} sellado (\textbf{$1{,}2209$} vs.\ $1{,}2428$\,bpb), \texttt{MN\_sum} global ($+5{,}97$\,pp, McNemar exacto $p{=}2{,}39{\times}10^{-11}$), \texttt{MN\_qa} ($+5{,}88$\,pp, $p{=}1{,}29{\times}10^{-22}$), actualizaci\'on de estado ($+30{,}00$\,pp, $p{=}1{,}20{\times}10^{-12}$), roles ($+14{,}80$\,pp, $p{=}3{,}92{\times}10^{-16}$), ICL ($2{,}64\times$), $d{=}64/256$ y $d{=}1024$ (\textbf{$15{,}20\%$} vs.\ $3{,}60\%$, \textbf{$4{,}22\times$}, $p{=}4{,}33{\times}10^{-12}$).
+\textbf{(4)~Adaptaci\'on Continua Fase-2 Sin Retropropagaci\'on y 55 Pruebas en Lean~4.36.0:} Congelando los pesos de Fase~1 (\texttt{SHA-256} inmutable), la compartimentaci\'on \texttt{0-BP / 0-$W^\top$} adquiere cuatro dominios secuenciales (\texttt{D1\_aero} $3{,}14 \to 0{,}67$, \texttt{D2\_clin} $2{,}49 \to 0{,}25$, \texttt{D3\_corp} $1{,}88 \to 0{,}42$\,bpb) con solo \textbf{$+0{,}0019$\,bpb} de deriva en \texttt{wiki\_test} sellado ($+0{,}0012$\,bpb en $154\text{M}$ con \textsf{Phase2BankV3}) y transferencia positiva de $-0{,}0079 / -0{,}0070$\,bpb en \texttt{explicaciones\_test}.
+\textbf{55 teoremas aut\'onomos en Lean~4.36.0} ($0$ Mathlib, $0$ \texttt{sorryAx}, $0$ \texttt{native\_decide}, $0$ \texttt{Classical.choice}, $6/6$ controles negativos rechazados) verifican la contracci\'on de Householder, el precipicio $\beta > 2$, la exactitud WY, el cruce $L^* = 73$ y la deriva nula y extinci\'on finita en Fase~2.
+\textbf{(5)~Kernel OpenAI Triton WY Fusionado de 3 Etapas (\texttt{v2.0.0}):} Reemplazar el bucle PyTorch por un kernel Triton WY fusionado con backward propio ($17/17$ pruebas de paridad en RTX~4090) acelera el kernel \textbf{$7{,}83\times$--$24{,}92\times$} (alcanzando \textbf{$1{,}11\times$} de Flash/SDPA cuadr\'atico en $L{=}16.384$) y acelera el entrenamiento completo $25{,}5\text{M}$ BF16 en \textbf{$5{,}51\times$--$30{,}77\times$} ($3{,}7\text{k} \to 115{,}0\text{k}$\,tok/s en $8\text{K}$) con \textbf{$-23{,}3\%$} de VRAM pico, cerrando por completo el cuello de botella de sistemas de \texttt{v1.0.0}.
+\textbf{(6)~Escalado Emparejado a $154\text{M}$, Evaluaci\'on Sellada y Descubrimiento $0$-Atenci\'on (Pista~H, \texttt{v2.0.0}):} Escalando $6\times$ a \textsf{Dendron-H2-150M} ($154{,}02\text{M}$, $9{+}3$, $0{,}25\times$ KV) frente a \textsf{Transformer-150M} ($153{,}64\text{M}$, $12$ Globales) durante $250\text{M}$ tokens a $2.048$-ctx ($1\times$ RTX~4090, $0$ rollbacks, pesos p\'ublicos en Hugging Face Hub), \textsf{Dendron-H2-150M} alcanza \textbf{$106{,}0\text{k}$\,tok/s} en $8\text{K}$ ($1{,}26\times$ la latencia del Transformer) con \textbf{$3{,}82\times$ menos estado total} ($100{,}5$ vs.\ $384{,}0$\,MB), vence a \textsf{Transformer-150M} en \texttt{wiki\_test} sellado tanto a $1.024$-ctx (\textbf{$1{,}1357$} vs.\ $1{,}1501$\,bpb) como a $2.048$-ctx (\textbf{$1{,}1234$} vs.\ $1{,}1347$\,bpb), domina \texttt{actualizacion\_estado} sellado (\textbf{$84{,}0\%$} vs.\ $54{,}4\%$, $+29{,}6$\,pp, $p{=}1{,}17{\times}10^{-12}$) y $d_{1800}$ a $2.048$-ctx (\textbf{$86{,}0\%$} vs.\ $60{,}0\%$, $+26{,}0$\,pp, $p{=}2{,}35{\times}10^{-3}$), y empata \texttt{MN\_qa} ($40{,}43\%$ vs.\ $40{,}95\%$, $p{=}0{,}386$) y negaci\'on ($60{,}0\%$ vs.\ $60{,}4\%$, $p{=}1{,}00$).
+Sorprendentemente, apagar \emph{las $3/3$ capas de Atenci\'on Global} en $154\text{M}$ deja al bloque puro de $9$ dendrones $O(1)$ en \textbf{$41{,}85\%$ en \texttt{MN\_qa} sellado} (superando al Transformer completo de $12$ capas), \textbf{$41{,}26\%$ en \texttt{MN\_sum}} y \textbf{$1{,}1591$\,bpb} en \texttt{wiki\_test} (frente a $0{,}55\% / 2{,}5823$\,bpb al apagar los dendrones), mostrando con transparencia que el r\'egimen subentrenado Chinchilla ($1{,}62$\,tok/par\'ametro) subutiliza las $3$ capas globales en copia OOD superficial, donde \textsf{Transformer-150M} lidera \texttt{MN\_sum} ($54{,}15\%$ vs.\ $44{,}18\%$), ICL ($38{,}8\%$ vs.\ $6{,}4\%$) y $d_{1024}$ ($63{,}2\%$ vs.\ $31{,}0\%$).
 \end{abstract}
 
 % =============================================================================
@@ -490,7 +490,7 @@ Los $6$ dendrones ejecutan $\sim 95\%$ del modelado ling\"u\'istico, y su sinerg
 \subsection{Ahorro de Cach\'e KV frente a Latencia en Bucle PyTorch Sin Fusionar}
 La Figura~\ref{fig:cuda} muestra el escalado de memoria de estado verificado en Lean ($L \in [128, 32.768]$) junto con latencias y VRAM pico medidas en NVIDIA Tesla~T4 ($B{=}4$, FP16).
 Con lote $32$ en FP16, \gdh{} reduce el estado total de inferencia de $512{,}0 \to 155{,}2$\,MB en $L{=}1.024$ (\textbf{$3{,}30\times$}), de $2.048 \to 539{,}2$\,MB en $L{=}4.096$ (\textbf{$3{,}80\times$}) y de $16{,}38 \to 4{,}12$\,GB en $L{=}32.768$ (\textbf{$3{,}97\times$}, convergiendo al l\'imite exacto $4{,}00\times$).
-Con total transparencia, en PyTorch puro sin un kernel Triton/CUDA fusionado, el bucle WY por bloques presenta sobrecoste frente a Flash/SDPA fusionado en C++/CUDA ($110{,}9$ vs.\ $27{,}2$\,ms en $L{=}1.024$; la raz\'on se estrecha de $4{,}97\times$ en $L{=}512$ a $2{,}93\times$ en $L{=}4.096$, $418{,}6$ vs.\ $143{,}0$\,ms). Un kernel Triton fusionado (siguiendo a \citealp{yang2025gateddeltanet}) elimina este factor constante conservando la equivalencia matem\'atica exacta.
+Con total transparencia, en PyTorch puro sin un kernel Triton/CUDA fusionado, el bucle WY por bloques presenta sobrecoste frente a Flash/SDPA fusionado en C++/CUDA ($110{,}9$ vs.\ $27{,}2$\,ms en $L{=}1.024$; la raz\'on se estrecha de $4{,}97\times$ en $L{=}512$ a $2{,}93\times$ en $L{=}4.096$, $418{,}6$ vs.\ $143{,}0$\,ms). En la Secci\'on~\ref{sec:triton_154m} (\texttt{v2.0.0}) eliminamos directamente este factor mediante un kernel OpenAI Triton WY fusionado de 3 etapas \citep{tillet2019triton,yang2025gateddeltanet} que logra hasta $30{,}8\times$ de aceleraci\'on en entrenamiento y $-23{,}3\%$ de VRAM conservando paridad matem\'atica exacta.
 
 \begin{figure}[t]
   \centering
@@ -519,45 +519,176 @@ La Figura~\ref{fig:p2_tele}(b) revela la especializaci\'on espont\'anea de las c
 \end{figure}
 
 % =============================================================================
-% 8. Generaciones Crudas, Limites Honestos y Conclusion
+% 8. Kernel OpenAI Triton WY Fusionado y Escalado Emparejado 154M (Pista H, v2.0.0)
+% =============================================================================
+\section{Kernel OpenAI Triton WY Fusionado y Escalado Emparejado 154M (Pista~H, v2.0.0)}
+\label{sec:triton_154m}
+
+La versi\'on~2.0.0 aborda directamente las dos fronteras emp\'iricas principales identificadas en \texttt{v1.0.0}: (i)~eliminar el sobrecoste del bucle WY en PyTorch mediante un kernel OpenAI Triton fusionado de 3 etapas con backward anal\'itico propio \citep{tillet2019triton}, y (ii)~probar un escalado de $6\times$ en par\'ametros ($25{,}5\text{M} \to 154{,}0\text{M}$) y $2\times$ en contexto nativo ($1.024 \to 2.048$ tokens) cara a cara contra un \textsf{Transformer-150M} isoparam\'etrico, cerrado con una evaluaci\'on ciega sellada \'unica sobre los $3.500$ pares intactos y los corpus de prueba.
+
+\subsection{Kernel OpenAI Triton WY Fusionado de 3 Etapas (\texttt{triton\_wy\_deltanet.py})}
+\label{sec:triton}
+Nuestro m\'odulo autograd \texttt{src/glypton\_dendron\_h2/triton\_wy\_deltanet.py} fusiona el algoritmo WY por bloques ($C{=}64$) en tres etapas GPU en mosaico con acumulaci\'on de estado en FP32 y n\'ucleos tensoriales TF32 opcionales (\texttt{allow\_tf32=True}):
+(1)~sustituci\'on directa triangular inferior unitaria $(I + L_c) u_c = r_c$ en registros SRAM sin lanzamientos Python por bloque;
+(2)~recurrencia secuencial de estado entre bloques $S_{c,h} \in \R^{128 \times 128}$ sobre $N_c = L/64$ bloques almacenando solo fronteras de bloque; y
+(3)~proyecci\'on de salida fusionada y retropropagaci\'on anal\'itica exacta con rec\'alculo al vuelo, recortando la VRAM pico de entrenamiento en \textbf{$-23{,}3\%$} ($5.779 \to 4.434$\,MB).
+Las \textbf{$17/17$} pruebas unitarias y de paridad GPU en vivo aprueban en una NVIDIA GeForce RTX~4090 (\texttt{PyTorch 2.8.0+cu128}, \texttt{Triton 3.4.0}, auditado en \texttt{results/resultados\_runpod\_4090\_triton.json}), igualando la recurrencia secuencial con error m\'aximo $\le 0{,}0625$ (IEEE FP32) y $\le 0{,}125$ (BF16+TF32) en $L \in [512, 16.384]$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Micro-benchmark del kernel Triton WY fusionado ($B{=}4, H{=}4, d_h{=}128, C{=}64$) y paso completo de entrenamiento BF16 en $25{,}5\text{M}$ ($8.192$\,tok/paso) sobre NVIDIA RTX~4090 (\texttt{resultados\_runpod\_4090\_triton.json}).}
+En $L{=}16.384$, Triton-TF32 alcanza $1{,}11\times$ de Flash/SDPA cuadr\'atico; el entrenamiento completo acelera hasta $30{,}77\times$ con $-23{,}3\%$ VRAM.}
+\label{tab:triton}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}r|rrrrr|rrrrr@{}}
+\toprule
+& \multicolumn{5}{c|}{\textbf{Micro-Bench Kernel ($B{=}4$, ms $\downarrow$)}} & \multicolumn{5}{c}{\textbf{Entrenamiento Completo $25{,}5\text{M}$ BF16 (fwd+bwd)}} \\
+\textbf{$L$} & \textbf{Sin F.} & \textbf{Tri-IEEE} & \textbf{Tri-TF32} & \textbf{Acel.} & \textbf{vs SDPA} & \textbf{Sin F. ms} & \textbf{Tri-TF32 ms} & \textbf{Acel.} & \textbf{tok/s} & \textbf{VRAM} \\
+\midrule
+512 & 5,54 & 1,68 & \textbf{0,71} & $7{,}83\times$ & $33{,}71\times$ & --- & --- & --- & --- & --- \\
+1.024 & 10,06 & 3,22 & \textbf{0,72} & $14{,}01\times$ & $11{,}05\times$ & 317,6 & \textbf{57,7} & $5{,}51\times$ & 142,1k & 4,43\,GB \\
+2.048 & 19,79 & 6,35 & \textbf{0,79} & $\mathbf{24{,}92\times}$ & $4{,}44\times$ & 568,5 & \textbf{58,4} & $9{,}73\times$ & 140,3k & 4,43\,GB \\
+4.096 & 41,83 & 12,31 & \textbf{1,73} & $24{,}14\times$ & $3{,}24\times$ & 1.113,1 & \textbf{62,5} & $17{,}82\times$ & 131,1k & 4,43\,GB \\
+8.192 & 80,50 & 24,82 & \textbf{3,71} & $21{,}70\times$ & $1{,}96\times$ & 2.192,8 & \textbf{71,3} & $\mathbf{30{,}77\times}$ & \textbf{115,0k} & \textbf{4,43\,GB} \\
+\rowcolor{rowtint}
+16.384 & 160,16 & 50,11 & \textbf{7,89} & $20{,}31\times$ & $\mathbf{1{,}11\times}$ & --- & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:triton} y la Figura~\ref{fig:triton} cuantifican esta mejora: en micro-benchmark, Triton-TF32 logra \textbf{$7{,}83\times$--$24{,}92\times$} de aceleraci\'on frente al bucle PyTorch sin fusionar y estrecha la brecha con Flash/SDPA cuadr\'atico de $33{,}7\times$ ($L{=}512$) hasta \textbf{$1{,}11\times$} en $L{=}16.384$ ($7{,}89$ vs.\ $7{,}09$\,ms, cruzando a ser m\'as r\'apido por encima de $16\text{K}$).
+De extremo a extremo sobre el modelo completo de $25{,}5\text{M}$ en BF16 ($8.192$\,tok/paso), Triton-TF32 acelera el entrenamiento en \textbf{$5{,}51\times$} en $L{=}1.024$ ($142{,}1\text{k}$\,tok/s) y en \textbf{$30{,}77\times$} en $L{=}8.192$ ($3.736 \to 114.963$\,tok/s), colapsando la brecha frente a \textsf{Transformer-25M} de $57{,}6\times$ a \textbf{$1{,}87\times$} con $-23{,}3\%$ menos VRAM ($5{,}79 \to 4{,}43$\,GB).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig9_triton_wy_kernel_benchmark.pdf}
+  \caption{\textbf{Kernel Triton WY fusionado de 3 etapas y escalado CUDA BF16 en $154\text{M}$ sobre NVIDIA RTX~4090.}
+  \textbf{(a)}~Micro-benchmark en $L{=}512..16.384$: Triton-TF32 acelera $7{,}8\times$--$24{,}9\times$ el bucle PyTorch y alcanza $1{,}11\times$ de Flash/SDPA en $L{=}16.384$.
+  \textbf{(b)}~Rendimiento de entrenamiento completo $25{,}5\text{M}$ BF16 ($5{,}5\times \to 30{,}8\times$, $-23{,}3\%$ VRAM) superpuesto al forward real de $154\text{M}$ ($111\text{k} \to 106\text{k}$\,tok/s; estado total $3{,}82\times$ menor en $8\text{K}$).}
+  \label{fig:triton}
+\end{figure}
+
+\subsection{Pista~H: Escalado Emparejado desde Cero a $154\text{M}$ ($250\text{M}$ Tokens @ $2.048$-ctx)}
+\label{sec:track_h}
+Gracias al kernel Triton-TF32, escalamos \gdh{} $6\times$ en par\'ametros y $2\times$ en contexto nativo ($D{=}1.024$, $d_{\text{ff}}{=}2.688$, $N{=}12$ capas, $L_{\max}{=}2.048$), emparejando:
+(i)~\textbf{\textsf{Dendron-H2-150M}} (\textbf{$154.022.248$ par\'ametros}: $9$ capas \textsf{DendronM2BlockV2} con $H_d{=}8$, $d_h{=}128$ cubriendo $8$ escalas AMPA$\to$NMDA hasta $\tau \approx 2.000$\,tok, intercaladas con $3$ capas Globales RoPE en \texttt{L3, L7, L11} = \textbf{KV-cache exactamente $0{,}25\times$}); frente a
+(ii)~\textbf{\textsf{Transformer-150M}} (\textbf{$153.644.032$ par\'ametros}, paridad $+0{,}246\%$: $12$ capas Globales RoPE, $H_a{=}16$, $d_a{=}64$, $1{,}00\times$ KV-cache).
+Ambos entrenan $100\%$ desde cero durante $250\text{M}$ tokens ($7.629$ pasos $\times 32.768$\,tok/paso: $190\text{M}$ Etapa~H1 espa\~nol limpio + $60\text{M}$ Etapa~H2 entrenamiento intermedio suave al $25\%$ y pulido coseno) en una sola RTX~4090 con \textbf{cero NaNs y cero rollbacks} ($29.985$\,tok/s vs.\ $53.524$\,tok/s; $3{,}6$\,h totales; todos los pesos y manifiestos SHA-256 publicados en \href{https://huggingface.co/luisagreda-aidev/glypton-dendron-h2-150m-trackh}{Hugging Face Hub}).
+
+En mediciones reales de inferencia CUDA BF16 a $154\text{M}$ (\texttt{results/resultados\_track\_h\_150m.json}, Figura~\ref{fig:triton}(b)), \textsf{Dendron-H2-150M} sostiene \textbf{$106.033$\,tok/s} en $L{=}8.192$ ($77{,}3$\,ms frente a $61{,}3$\,ms de \textsf{Transformer-150M}, acortando la raz\'on de latencia de $2{,}67\times$ en $1\text{K}$ a \textbf{$1{,}26\times$} en $8\text{K}$) mientras reduce el estado total de inferencia en \textbf{$3{,}82\times$} ($100{,}5$\,MB vs.\ $384{,}0$\,MB por secuencia; VRAM pico $3.812$ vs.\ $4.207$\,MB).
+En validaci\'on, \textsf{Dendron-H2-150M} vence a \textsf{Transformer-150M} en \emph{cada} punto de evaluaci\'on ($2.899..7.629$) en \texttt{wiki\_val} (\textbf{$1{,}1611$} vs.\ $1{,}1691$\,bpb), lidera \texttt{MN\_qa} ($58{,}4\%$ vs.\ $53{,}6\%$, $p{=}0{,}0101$), \texttt{roles} ($96\%$ vs.\ $93\%$), \texttt{neg} ($64\%$ vs.\ $58\%$) y domina \textbf{$d_{1800}$ retenido a $2.048$-ctx} (distractores reales de Wikipedia ES de $1.800$ tokens, $50$ pares in\'editos): \textbf{$86{,}0\%$} vs.\ $60{,}0\%$ (\textbf{$+26{,}0$\,pp}, McNemar exacto $p{=}2{,}35{\times}10^{-3}$), mientras \textsf{Transformer-150M} lidera el \texttt{MN\_sum} de validaci\'on ($65{,}9\%$ vs.\ $60{,}0\%$, $p{=}0{,}0016$).
+
+\subsection{Evaluaci\'on Ciega Sellada \'Unica en $154\text{M}$, Descubrimiento $0$-Atenci\'on y \textsf{Phase2BankV3}}
+\label{sec:sealed_154m}
+Congelando los pesos de $154\text{M}$ sin ning\'un ajuste adicional, ejecutamos la evaluaci\'on ciega sellada \'unica (\texttt{experiments/glypton65\_blind\_sealed\_eval\_150m.py}, auditada en \texttt{results/resultados\_blind\_sealed\_150m.json}) sobre los $3.500$ pares Mara/Nilo~v2 intactos y el $100\%$ de los bloques de prueba tanto a $1.024$-ctx (comparaci\'on directa con \texttt{v1.0.0}) como a $2.048$-ctx nativo (Tabla~\ref{tab:sealed_150m}, Figura~\ref{fig:scale_154m}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Evaluaci\'on Ciega Sellada \'Unica a escala $154\text{M}$ (\texttt{resultados\_blind\_sealed\_150m.json}) junto a la referencia $25{,}5\text{M}$ Pista~G y las ablaciones causales duales de $154\text{M}$.}
+Los valores $p$ exactos bilaterales de McNemar comparan \textsf{Dendron-H2-150M} vs.\ \textsf{Transformer-150M} sobre los mismos $3.250$ pares activos sellados ($^{\ast\ast\ast}\,p < 10^{-4}$, $^{\ast\ast}\,p < 10^{-2}$).}
+\label{tab:sealed_150m}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}l|r|rrrr|r@{}}
+\toprule
+& \textbf{25,5M} & \multicolumn{4}{c|}{\textbf{Pista~H $154\text{M}$ ($250\text{M}$ tok @ $2\text{K}$)}} & \textbf{154M Emparejado} \\
+\textbf{M\'etrica Ciega Sellada} & \textbf{6+2} & \textbf{Den. 9+3} & \textbf{Trf. 12} & \textbf{0 Atn.!} & \textbf{0 Dendr.} & \textbf{$\Delta$ / McNemar $p$} \\
+\midrule
+\texttt{wiki\_test} @1024 (bpb $\downarrow$) & 1,2209 & \textbf{1,1357} & 1,1501 & 1,1740 & 2,5796 & $\mathbf{-0{,}0144}$\textbf{\,bpb} \\
+\rowcolor{rowtint}
+\texttt{wiki\_test} @2048 (bpb $\downarrow$) & --- & \textbf{1,1234} & 1,1347 & 1,1591 & 2,5823 & $\mathbf{-0{,}0113}$\textbf{\,bpb} \\
+\texttt{relatos\_test} @2048 (bpb $\downarrow$) & 1,5169* & 1,4465 & \textbf{1,4022} & 1,5455 & 2,5065 & $+0{,}0443$\,bpb \\
+\texttt{explicaciones\_test} @2048 (bpb $\downarrow$) & 1,8164* & 2,0458 & \textbf{1,6881} & 2,0009 & 3,0340 & $+0{,}3577$\,bpb \\
+\midrule
+Global \texttt{MN\_sum} (3.250) & 42,62\% & 44,18\% & \textbf{54,15\%} & 41,26\% & 0,55\% & $-9{,}97$\,pp ($6{,}6{\times}10^{-28}$)$^{\ast\ast\ast}$ \\
+\rowcolor{rowtint}
+\textbf{Global \texttt{MN\_qa} (3.250)} & 38,28\% & 40,43\% & 40,95\% & \textbf{41,85\%}$^\dagger$ & 0,31\% & $-0{,}52$\,pp (emp., $p{=}0{,}39$) \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\texttt{actualizacion\_estado} (250)} & 65,60\% & \textbf{84,00\%} & 54,40\% & 66,00\% & 2,80\% & $\mathbf{+29{,}60}$\textbf{\,pp} ($1{,}2{\times}10^{-12}$)$^{\ast\ast\ast}$ \\
+\texttt{composicion\_y\_negacion} (250) & 44,00\% & 60,00\% & 60,40\% & 58,80\% & 0,00\% & $-0{,}40$\,pp (emp., $p{=}1{,}00$) \\
+\texttt{identidad\_y\_roles} (500) & 66,60\% & 49,80\% & \textbf{59,40\%} & 49,80\% & 0,40\% & $-9{,}60$\,pp ($2{,}9{\times}10^{-12}$)$^{\ast\ast\ast}$ \\
+\texttt{aprendizaje\_en\_contexto} (250) & 11,60\% & 6,40\% & \textbf{38,80\%} & 4,40\% & 0,80\% & $-32{,}40$\,pp ($6{,}0{\times}10^{-19}$)$^{\ast\ast\ast}$ \\
+\quad $d{=}16$ tokens (500) & 35,60\% & \textbf{35,60\%} & 34,60\% & 32,60\% & 0,40\% & $+1{,}00$\,pp (emp., $p{=}0{,}79$) \\
+\quad $d{=}64$ tokens (500) & 49,80\% & 48,20\% & \textbf{53,80\%} & 48,40\% & 0,60\% & $-5{,}60$\,pp ($3{,}9{\times}10^{-4}$)$^{\ast\ast\ast}$ \\
+\quad $d{=}256$ tokens (500) & 49,20\% & 47,40\% & \textbf{64,20\%} & 45,80\% & 0,20\% & $-16{,}80$\,pp ($3{,}2{\times}10^{-19}$)$^{\ast\ast\ast}$ \\
+\quad $d{=}1024$ tokens (500) & 15,20\% & 31,00\% & \textbf{63,20\%} & 27,00\% & 0,20\% & $-32{,}20$\,pp ($5{,}1{\times}10^{-35}$)$^{\ast\ast\ast}$ \\
+\midrule
+\rowcolor{rowtint}
+\textbf{$d_{1800}$ retenido (50, 2K)} & --- & \textbf{86,00\%} & 60,00\% & 58,00\% & 0,00\% & $\mathbf{+26{,}00}$\textbf{\,pp} ($2{,}3{\times}10^{-3}$)$^{\ast\ast}$ \\
+\texttt{informacion\_ausente} ca\'ida ($\uparrow$) & 4,608 & 4,456 & \textbf{5,228} & 5,057 & 0,006 & $-0{,}772$ \\
+\bottomrule
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\scriptsize *Pista~G $25{,}5\text{M}$ ($180\text{M}$ tok) evaluado a $1.024$-ctx nativo. $^\dagger$Dendron puro de $9$ capas con $0$ atenci\'on supera al Transformer de $12$ capas en \texttt{MN\_qa} sellado ($41{,}85\%$ vs.\ $40{,}95\%$).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig10_scale_154m_sealed_and_ablation.pdf}
+  \caption{\textbf{Evaluaci\'on ciega sellada a $154\text{M}$ ($3.500$ pares + $d_{1800}$) y ablaci\'on causal dual.}
+  \textbf{(a)}~Precisi\'on exacta por par (IC Wilson $95\%$, McNemar exacto): \textsf{Dendron-H2-150M} domina actualizaci\'on de estado sellada ($+29{,}6$\,pp) y $d_{1800}$ ($+26{,}0$\,pp) y empata \texttt{MN\_qa} y negaci\'on, mientras \textsf{Transformer-150M} lidera copia OOD superficial (\texttt{MN\_sum}, $d_{1024}$) bajo entrenamiento de $1{,}62$\,tok/par\'ametro.
+  \textbf{(b)}~Ablaci\'on causal dual en $154\text{M}$: apagar las $3/3$ capas globales deja al bloque puro de $9$ dendrones $O(1)$ en $41{,}85\%$ \texttt{MN\_qa} y $1{,}159$\,bpb, mientras apagar los dendrones colapsa a $0{,}55\% / 2{,}582$\,bpb.}
+  \label{fig:scale_154m}
+\end{figure}
+
+\paragraph{Hallazgo 3: Competencia Dendr\'itica Pura con $0$ Atenci\'on y Diagn\'ostico de Subentrenamiento Chinchilla.}
+Contrastar la Tabla~\ref{tab:ablation_sealed} ($25{,}5\text{M}$, $7{,}05$\,tok/par\'ametro) con la Tabla~\ref{tab:sealed_150m} ($154\text{M}$, $1{,}62$\,tok/par\'ametro) revela un fen\'omeno mecanicista clave:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Las Dendritas Activas $O(1)$ Escalan con Fuerza por S\'i Solas:} Apagar \emph{las tres} capas de Atenci\'on Global en $154\text{M}$ conserva \textbf{$1{,}1591$\,bpb} en \texttt{wiki\_test} sellado (superando en $-0{,}062$\,bpb a los modelos completos de $25{,}5\text{M}$), \textbf{$41{,}26\%$ en \texttt{MN\_sum} sellado} (solo $-2{,}92$\,pp menos que el $9{+}3$ completo), \textbf{$41{,}85\%$ en \texttt{MN\_qa} sellado} (\emph{por encima} tanto del Dendron completo $40{,}43\%$ como del Transformer completo de $12$ capas $40{,}95\%$), \textbf{$66{,}0\%$ en actualizaci\'on de estado} ($+11{,}6$\,pp sobre el Transformer completo con $0$ atenci\'on), \textbf{$27{,}0\%$ en $d_{1024}$ sellado} ($36{,}6\%$ QA frente a $34{,}4\%$ del Transformer) y \textbf{$58{,}0\%$ en $d_{1800}$ retenido}. Apagar los $9$ dendrones colapsa todo al azar ($0{,}55\%$ \texttt{MN\_sum}, $2{,}5823$\,bpb).
+  \item \textbf{Por qu\'e \textsf{Transformer-150M} Gana en Copia OOD a $1{,}62$\,tok/par\'ametro:} Escalar de $25{,}5\text{M} \to 154\text{M}$ mejor\'o dr\'asticamente a \gdh{} en \texttt{wiki\_test} sellado ($1{,}2209 \to 1{,}1357 / 1{,}1234$\,bpb), actualizaci\'on de estado ($65{,}6\% \to \mathbf{84{,}0\%}$), negaci\'on ($44{,}0\% \to \mathbf{60{,}0\%}$, cerrando el d\'eficit de $25{,}5\text{M}$) y $d_{1024}$ (duplicando $15{,}2\% \to 31{,}0\%$). Sin embargo, con solo $250\text{M}$ tokens ($1{,}62$\,tok/par\'ametro---$12\times$ por debajo del \'optimo Chinchilla de $20$\,tok/par\'ametro~\citep{hoffmann2022chinchilla}), las $9$ capas dendr\'iticas de convergencia r\'apida absorbieron casi todo el gradiente inicial, dejando las $3$ capas globales con un aporte neto reducido ($+2{,}92$\,pp global, aunque aportan $+18{,}0$\,pp en actualizaci\'on de estado y $+28{,}0$\,pp en $d_{1800}$). Por su parte, las $12$ capas globales de \textsf{Transformer-150M} destinaron toda su capacidad a la copia superficial exacta, liderando ICL sellado ($38{,}8\%$ vs.\ $6{,}4\%$), $d_{256}$ ($64{,}2\%$ vs.\ $47{,}4\%$) y $d_{1024}$ ($63{,}2\%$ vs.\ $31{,}0\%$). Esto predice que un preentrenamiento Chinchilla ($\sim 3\text{B}$ tokens) o calentamiento de atenci\'on desbloquear\'a ambos reg\'imenes simult\'aneamente.
+\end{enumerate}
+
+\paragraph{Auditor\'ia Transparente de \textsf{Phase2BankV2} vs.\ \textsf{Phase2BankV3} en $154\text{M}$.}
+Sobre la base congelada de $154\text{M}$ (\texttt{sha256: dff141f8...}, \texttt{base\_immutable\_exact = True}), comparamos \textsf{Phase2BankV2} frente a \textsf{Phase2BankV3} (hist\'eresis de doble margen y calibraci\'on por cuantiles).
+Ambos brotan $11$ compartimentos en \texttt{D0\_exp..D3\_corp} con \texttt{0-BP / 0-$W^\top$}: \textsf{Phase2BankV3} reduce \texttt{D1\_aero} $3{,}205 \to 0{,}791$, \texttt{D2\_clin} $2{,}407 \to 0{,}270$ y \texttt{D3\_corp} $1{,}948 \to 0{,}466$\,bpb (\textsf{V2}: $0{,}691 / 0{,}193 / 0{,}412$), eliminando por completo la fuga de generaci\'on en f\'isica abierta detectada en \texttt{v1.0.0} (F1 y F2-V3 coinciden textualmente en f\'isica, roles, negaci\'on e ICL).
+En los corpus sellados, \textsf{Phase2BankV3} logra una deriva m\'inima de \textbf{$+0{,}001174$\,bpb} en \texttt{wiki\_test} ($9{,}19\%$ de cerrojo) y \textbf{transferencia positiva de $-0{,}006960$\,bpb} en \texttt{explicaciones\_test} ($40{,}35\%$), reportando con transparencia una deriva de $+0{,}018247$\,bpb en \texttt{relatos\_test} ($12{,}63\%$ de cerrojo; $10{,}52\%$ frente a $11{,}06\%$ de V2 en validaci\'on), originada por el solapamiento amplio del compartimento narrativo/enciclop\'edico \texttt{D0\_exp}.
+
+% =============================================================================
+% 9. Generaciones Crudas, Limites Honestos y Conclusion
 % =============================================================================
 \section{Generaciones Crudas, L\'imites Honestos y Conclusi\'on}
 \label{sec:limits}
 
-\paragraph{Generaciones Crudas Sin Edici\'on (Pista~G $180\text{M}$).}
-La Tabla~\ref{tab:raw_gen} reproduce salidas sin editar de \texttt{results/resultados\_track\_g.json}, mostrando tanto resoluciones exactas (roles, negaci\'on, ICL y dominios Fase-2 \texttt{0-BP}) como fallos reales de muestreo o fuga puntual de compuerta.
+\paragraph{Generaciones Crudas Sin Edici\'on (Pista~G $25{,}5\text{M}$ y Pista~H $154\text{M}$).}
+La Tabla~\ref{tab:raw_gen} reproduce salidas sin editar de \texttt{results/resultados\_track\_g.json} ($25{,}5\text{M}$) y \texttt{results/resultados\_track\_h\_150m.json} ($154\text{M}$).
+A $154\text{M}$, \textsf{Dendron-H2-150M} resuelve exactamente roles (\emph{``Crovel.''}), negaci\'on (\emph{``el balc\'on angosto.''}, donde \textsf{Transformer-150M} alucina \emph{``el balc\'on andaluz.''}), ICL (\emph{``acero.''}) y recuperaci\'on cl\'inica Fase-2 \texttt{0-BP} (\emph{``cistatina serica y confirmar mediante resonancia cardiaca con gadolinio.''}) con cero fugas V3 en f\'isica abierta, mostrando con transparencia defectos de subentrenamiento (\emph{``propulsionalidad''}, \emph{``Harrison Ford''}).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Generaciones crudas en espa\~nol de Pista~G $180\text{M}$ (\texttt{resultados\_track\_g.json}).} Se reportan textualmente tanto los aciertos como los defectos sin selecci\'on favorable.}
+\caption{\textbf{Generaciones crudas en espa\~nol de Pista~G ($25{,}5\text{M}$) y Pista~H ($154\text{M}$).} Se reportan textualmente tanto los aciertos como los defectos sin selecci\'on favorable.}
 \label{tab:raw_gen}
 \scriptsize
 \begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}X@{}}
 \toprule
-\textbf{Entrada (Espa\~nol)} & \textbf{Continuaci\'on Cruda de \gdh{} v3 ($180\text{M}$)} \\
+\textbf{Entrada (Espa\~nol)} & \textbf{Continuaci\'on Cruda de \gdh{} ($25{,}5\text{M}$ Pista~G $|$ $154\text{M}$ Pista~H)} \\
 \midrule
-\emph{Enlace de roles:} ``Uluna pas\'o la maleta a Crovel. Acto seguido, Falon ofreci\'o una jarra a Uluna. Quien obtuvo la maleta al momento fue'' & \textbf{F1 y F2:} ``\texttt{ Crovel.}'' \emph{(Exacto)} \\
-\emph{Negaci\'on:} ``...Varlon deposit\'o la jarra en el balc\'on angosto. Luego, Brisena no movi\'o ninguna pieza... En definitiva, la jarra permanece ahora en'' & \textbf{F1 y F2:} ``\texttt{ el balc\'on angosto.}'' \emph{(Exacto)} \\
-\emph{ICL:} ``Clave local: tramik designa acero; plomax designa plomo... Con esta clave, tramik designa'' & \textbf{F1 y F2:} ``\texttt{ acero.}'' \emph{(Exacto)} \\
-\emph{Fase-2 Aeroespacial (0-BP):} ``Bitacora aeroespacial: el modulo Kestrel opera en orbita'' & \textbf{F1:} ``\texttt{les de alto rango...}'' $\to$ \textbf{F2 (0-BP):} ``\texttt{ geoestacionaria a 472 km con propulsion ionica de xenon.}'' \emph{(Exacto)} \\
-\emph{Fase-2 Cl\'inico (0-BP, defecto de muestreo):} ``Informe clinico protocolizado: ante sospecha de insuficiencia diastolica, medir'' & \textbf{F2 (Kaggle $T{=}0{,}35$):} ``\texttt{ lactancia arterial y confirmar mediante resonancia cardiaca con gadolinio.}'' \emph{(Local $T{=}0{,}20$: ``lactato arterial'' exacto)} \\
-\emph{F\'isica abierta (fuga puntual de compuerta F2):} ``La termodin\'amica es la rama de la f\'isica que'' & \textbf{F1:} ``\texttt{ estudia el comportamiento o la materia...}'' $|$ \textbf{F2:} ``\texttt{ estudia el movimiento del sistema nervioso central...}'' \emph{(Disparo espurio de compuerta F2)} \\
+\emph{Enlace de roles:} ``Uluna pas\'o la maleta a Crovel. Acto seguido, Falon ofreci\'o una jarra a Uluna. Quien obtuvo la maleta al momento fue'' & \textbf{25,5M y 154M (F1/F2):} ``\texttt{ Crovel.}'' \emph{(Exacto en ambas escalas)} \\
+\emph{Negaci\'on:} ``...Varlon deposit\'o la jarra en el balc\'on angosto. Luego, Brisena no movi\'o ninguna pieza... En definitiva, la jarra permanece ahora en'' & \textbf{25,5M y 154M (F1/F2):} ``\texttt{ el balc\'on angosto.}'' \emph{(Exacto; \textsf{Transformer-150M} responde ``el balc\'on andaluz.'')} \\
+\emph{ICL:} ``Clave local: tramik designa acero; plomax designa plomo... Con esta clave, tramik designa'' & \textbf{25,5M y 154M (F1/F2):} ``\texttt{ acero.}'' \emph{(Exacto en ambas escalas)} \\
+\emph{Fase-2 Aeroespacial (0-BP):} ``Bitacora aeroespacial: el modulo Kestrel opera en orbita'' & \textbf{25,5M F2:} ``\texttt{ geoestacionaria a 472 km con propulsion ionica de xenon.}'' $|$ \textbf{154M F2-V3:} ``\texttt{ geoestacionaria a 782 km con propulsionalidad de xenon.}'' \emph{(Fusi\'on subl\'exica leve)} \\
+\emph{Fase-2 Cl\'inico (0-BP):} ``Informe clinico protocolizado: ante sospecha de insuficiencia diastolica, medir'' & \textbf{25,5M F2 ($T{=}0{,}35$):} ``\texttt{ lactancia arterial...}'' \emph{(Local $T{=}0{,}20$: ``lactato arterial'')} $|$ \textbf{154M F2-V3:} ``\texttt{ cistatina serica y confirmar mediante resonancia cardiaca con gadolinio.}'' \emph{(Exacto)} \\
+\emph{F\'isica abierta (fuga F2-V2 vs.\ V3):} ``La termodin\'amica es la rama de la f\'isica que'' & \textbf{25,5M F2-V2:} ``\texttt{...sistema nervioso central...}'' \emph{(Fuga V2)} $|$ \textbf{154M F1 == F2-V3:} ``\texttt{ estudia los movimientos de un cuerpo en particular...}'' \emph{(0 fuga V3; error enciclop\'edico por subentrenamiento)} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{L\'imites Honestos y Fronteras de Alcance.}
-Destacamos cinco l\'imites expl\'icitos para futuras iteraciones:
+\paragraph{L\'imites Honestos y Fronteras de Alcance (Actualizado en v2.0.0).}
+La versi\'on~\texttt{v2.0.0} \textbf{resolvi\'o por completo} la Limitaci\'on~\#5 de \texttt{v1.0.0} (velocidad en PyTorch sin fusionar, mediante nuestro kernel Triton WY de $30{,}8\times$) y escal\'o $6\times$ en par\'ametros ($25{,}5\text{M} \to 154{,}0\text{M}$) y $2\times$ en contexto ($1.024 \to 2.048$).
+Quedan cuatro l\'imites expl\'icitos para el escalado a miles de millones de tokens:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Escala ($25{,}5\text{M}$ par\'ametros, $180\text{M}$ tokens):} A $25\text{M}$ par\'ametros persisten mezclas enciclop\'edicas en preguntas abiertas (\emph{``teor\'ia cu\'antica de campos''} al definir termodin\'amica); escalar a $150\text{M}$--$1\text{B}$ sobre miles de millones de tokens es el siguiente paso natural.
-  \item \textbf{Victorias del Comparador en Negaci\'on Sellada y $d_{16}$:} A $180\text{M}$, \textsf{Transformer-25M} super\'o a \gdh{} en \texttt{composicion\_y\_negacion} sellada ($57{,}2\%$ vs.\ $44{,}0\%$), $d_{16}$ ($45{,}8\%$ vs.\ $35{,}6\%$), \texttt{relatos\_test} ($1{,}504$ vs.\ $1{,}517$) y \texttt{explicaciones\_test} ($1{,}757$ vs.\ $1{,}816$).
-  \item \textbf{Cristalizaci\'on F1 vs.\ Compuerta $d_{1024}$ en Validaci\'on:} Alargar F1 ($140\text{M}$ vs.\ $60\text{M}$) redujo la plasticidad de $d_{1024}$ en validaci\'on ($40\% \to 13\%$) en ambas arquitecturas, dejando Pista~G en $6/7$ compuertas de validaci\'on (aunque mantuvo $d_{1024}$ sellado estable en $15{,}2\%$ frente al $3{,}6\%$ del Transformer).
-  \item \textbf{Calibraci\'on de la Compuerta Fase-2 en Texto Abierto:} Aunque la deriva en \texttt{wiki\_test} sellado es m\'inima ($+0{,}0019$\,bpb), \texttt{relatos\_test} deriv\'o $+0{,}0104$\,bpb y un prefijo abierto de f\'isica sufri\'o un disparo espurio de Fase~2 (Tabla~\ref{tab:raw_gen}); calibraci\'on por margen de entrop\'ia corregir\'a esas fugas puntuales.
-  \item \textbf{Velocidad de Kernel PyTorch Sin Fusionar:} Nuestro bucle WY de referencia en PyTorch es $2{,}93\times$--$4{,}97\times$ m\'as lento que SDPA fusionado en $L \le 4.096$; un kernel Triton fusionado traducir\'a la compresi\'on probada de $4{,}0\times$ en cach\'e KV a aceleraci\'on directa de reloj pared.
+  \item \textbf{Subentrenamiento Chinchilla en $154\text{M}$ ($1{,}62$\,tok/par\'ametro):} Entrenar $154\text{M}$ con $250\text{M}$ tokens ($12\times$ bajo el \'optimo Chinchilla de $20$\,tok/par\'ametro~\citep{hoffmann2022chinchilla}) deja confusiones enciclop\'edicas (\emph{``transformaci\'on de Fourier discreta''} en termodin\'amica) y hace que las $9$ capas dendr\'iticas absorban el gradiente inicial antes de que las $3$ capas globales maduren en copia superficial OOD.
+  \item \textbf{Victorias del Comparador Dependientes del R\'egimen:} En $25{,}5\text{M}$ ($180\text{M}$ tok), \textsf{Transformer-25M} lider\'o negaci\'on sellada ($57{,}2\%$ vs.\ $44{,}0\%$) y $d_{16}$ ($45{,}8\%$ vs.\ $35{,}6\%$); en $154\text{M}$ ($250\text{M}$ tok), \gdh{} cerr\'o la brecha de negaci\'on ($60{,}0\%$ vs.\ $60{,}4\%$) y gan\'o \texttt{wiki\_test}, \texttt{actualizacion\_estado} ($+29{,}6$\,pp) y $d_{1800}$ ($+26{,}0$\,pp), mientras \textsf{Transformer-150M} lider\'o \texttt{MN\_sum} sellado ($54{,}15\%$ vs.\ $44{,}18\%$), ICL ($38{,}8\%$ vs.\ $6{,}4\%$), $d_{256}$ ($64{,}2\%$ vs.\ $47{,}4\%$) y $d_{1024}$ ($63{,}2\%$ vs.\ $31{,}0\%$). Probar $154\text{M}$--$1\text{B}$ sobre $3\text{B}$--$20\text{B}$ tokens confirmar\'a si el cruce de $25{,}5\text{M}$ reaparece al alcanzar madurez Chinchilla.
+  \item \textbf{Cristalizaci\'on F1 vs.\ Plasticidad $d_{1024}$:} Alargar F1 redujo la plasticidad de $d_{1024}$ en validaci\'on en $25{,}5\text{M}$ ($40\% \to 13\%$, aunque $d_{1024}$ sellado se mantuvo en $15{,}2\%$ vs.\ $3{,}6\%$ del Transformer y se duplic\'o a $31{,}0\%$ en $154\text{M}$).
+  \item \textbf{Solapamiento Apical de \texttt{D0\_exp} en Narrativa:} Aunque \textsf{Phase2BankV3} mantiene la deriva sellada de \texttt{wiki\_test} en $+0{,}0012$\,bpb y elimina la fuga en f\'isica abierta, el compartimento general \texttt{D0\_exp} a\'un produce tasas de cerrojo de $9{,}2\%$--$12{,}6\%$ y $+0{,}0182$\,bpb en \texttt{relatos\_test}; la calibraci\'on contrastiva negativa aislar\'a a\'un m\'as los dominios especialistas.
 \end{enumerate}
 
 \paragraph{Conclusi\'on.}
-Al combinar una refutaci\'on emp\'irica rigurosa del preentrenamiento puramente local con una arquitectura h\'ibrida dendr\'itica $6{+}2$, \gdh{} v3 demuestra que las primitivas dendr\'iticas biof\'isicas---no linealidad $\dcaap$, cables multirretardo, memoria Gated DeltaNet con autovalores negativos y coincidencia apical-basal---no solo sobreviven al escalado en lenguaje natural autorregresivo: a $180\text{M}$ tokens desde cero \textbf{superan de manera estad\'isticamente decisiva a un Transformer isoparam\'etrico en un banco ciego sellado de $3.500$ pares} ($+5{,}97$\,pp global, $p{=}2{,}39{\times}10^{-11}$; $+30{,}0$\,pp en actualizaci\'on de estado; $+14{,}8$\,pp en roles; $4{,}22\times$ en $d{=}1.024$; $-0{,}022$\,bpb en \texttt{wiki\_test}), reducen la cach\'e KV en \textbf{$4{,}0\times$}, habilitan \textbf{adaptaci\'on continua \texttt{0-BP}} sobre una base criptogr\'aficamente inmutable y descansan en \textbf{55 teoremas verificados a m\'aquina en Lean~4.36.0}.
+Al combinar una refutaci\'on emp\'irica rigurosa del preentrenamiento puramente local con una arquitectura h\'ibrida dendr\'itica $3{:}1$, \gdh{} (\texttt{v2.0.0}) establece cuatro hitos verificables en las escalas de $25{,}5\text{M}$ y $154{,}0\text{M}$:
+(i)~en $25{,}5\text{M}$ ($180\text{M}$ tokens desde cero), supera de manera estad\'isticamente decisiva a un Transformer isoparam\'etrico en el banco ciego sellado de $3.500$ pares ($+5{,}97$\,pp global, $p{=}2{,}39{\times}10^{-11}$; $+30{,}0$\,pp actualizaci\'on de estado; $+14{,}8$\,pp roles; $4{,}22\times$ en $d{=}1.024$; $-0{,}022$\,bpb en \texttt{wiki\_test});
+(ii)~nuestro kernel OpenAI Triton WY fusionado de 3 etapas acelera el entrenamiento completo en \textbf{$30{,}8\times$} ($-23{,}3\%$ VRAM) y alcanza $1{,}11\times$ de Flash/SDPA en $L{=}16.384$;
+(iii)~escalar $6\times$ a \textsf{Dendron-H2-150M} ($154{,}02\text{M}$, $2.048$-ctx, pesos p\'ublicos en Hugging Face Hub) alcanza \textbf{$106\text{k}$\,tok/s} con \textbf{$3{,}82\times$ menos estado de inferencia} en $8\text{K}$, vence en \texttt{wiki\_test} sellado ($-0{,}0144$\,bpb), actualizaci\'on de estado sellada ($84{,}0\%$ vs.\ $54{,}4\%$, $+29{,}6$\,pp) y $d_{1800}$ ($86{,}0\%$ vs.\ $60{,}0\%$, $+26{,}0$\,pp), y demuestra mediante ablaci\'on causal que $9$ capas puras de dendritas activas $O(1)$ retienen \textbf{$41{,}85\%$ en \texttt{MN\_qa} sellado} y \textbf{$1{,}159$\,bpb} con \emph{cero atenci\'on}; y
+(iv)~la adaptaci\'on continua Fase-2 \texttt{0-BP} y \textbf{55 teoremas verificados a m\'aquina en Lean~4.36.0} cimientan el marco en garant\'ias formales y criptogr\'aficas exactas.
 
 % =============================================================================
 % Referencias

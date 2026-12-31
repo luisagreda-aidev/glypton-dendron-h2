@@ -1,14 +1,27 @@
-# Glypton-Dendron-H2
+# Glypton-Dendron-H2 (`v2.0.0`)
 
-**Dual-Phase Hybrid Active-Dendrite Language Models with 4× Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, Zero-Backprop Continual Adaptation, and 55 Lean 4 Proofs**
+**Dual-Phase Hybrid Active-Dendrite Language Models with 4× Smaller KV-Cache, Fused OpenAI Triton WY Kernels (`30.8×` Speedup), Paired `25.5M → 154M` Scaling, Zero-Backprop Continual Adaptation, and 55 Lean 4 Proofs**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25738856.svg)](https://doi.org/10.5281/zenodo.25738856)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25846258.svg)](https://doi.org/10.5281/zenodo.25846258)
+[![Concept DOI](https://img.shields.io/badge/Zenodo_All_Versions-10.5281%2Fzenodo.25738855-0D5C5C.svg)](https://doi.org/10.5281/zenodo.25738855)
+[![HF 154M Weights](https://img.shields.io/badge/HuggingFace-154M_Track_H_Weights-F59E0B.svg)](https://huggingface.co/luisagreda-aidev/glypton-dendron-h2-150m-trackh)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0D5C5C.svg)](LICENSE)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean_4.36.0-55_Theorems_%7C_0_sorry-5B2C6F.svg)](lean/)
-[![PyTorch Tests](https://img.shields.io/badge/PyTorch_Tests-11%2F11_Passed-196F3D.svg)](tests/test_glypton_dendron_h2.py)
+[![PyTorch + Triton Tests](https://img.shields.io/badge/Tests-17%2F17_Passed_RTX_4090-196F3D.svg)](tests/)
 
 > **Companion Monograph to Paper I:** [Glypton-Dendron (v5.0–v5.2)](https://doi.org/10.5281/zenodo.25709170) (`10.5281/zenodo.25709170`) and [PWTP (v0.8.0)](https://doi.org/10.5281/zenodo.25706322) (`10.5281/zenodo.25706322`).
+> **Previous Version (`v1.0.0`):** [`10.5281/zenodo.25738856`](https://doi.org/10.5281/zenodo.25738856) · **Public `154M` Weights:** [`luisagreda-aidev/glypton-dendron-h2-150m-trackh`](https://huggingface.co/luisagreda-aidev/glypton-dendron-h2-150m-trackh)
 > **Author:** Luis Eduardo Agreda Gonzalez (Independent Researcher, Caracas, Venezuela · ORCID: [0009-0005-0761-9337](https://orcid.org/0009-0005-0761-9337))
+
+---
+
+## What's New in `v2.0.0`
+
+1. **Fused 3-Stage OpenAI Triton WY Kernel (`src/glypton_dendron_h2/triton_wy_deltanet.py`):** Eliminates the `v1.0.0` un-fused PyTorch loop bottleneck (`17/17` live RTX 4090 forward/backward parity tests pass): **`7.83×–24.92×`** micro-benchmark speedup (reaching **`1.11×` of quadratic Flash/SDPA at `L=16,384`**), and **`5.51×–30.77×`** full `25.5M` BF16 training-step speedup (`3.7k → 115.0k tok/s` at `8K`) with **`-23.3%` peak VRAM**.
+2. **Paired `154M` From-Scratch Scaling (`Track H`, `250M` tokens @ `2048-ctx`, `1× RTX 4090`, `0` rollbacks):** `Dendron-H2-150M` (`154,022,248` params, `9` DendronM2+SwiGLU + `3` Global RoPE = exact **`0.25×` KV-cache**) vs. `Transformer-150M` (`153,644,032` params, `12` Global). Runs at **`106,033 tok/s`** at `L=8192` (`1.26×` Transformer latency) with **`3.82×` smaller total state** (`100.5` vs. `384.0 MB`).
+3. **Single Official Blind Sealed Evaluation at `154M` (`results/resultados_blind_sealed_150m.json`) & `0`-Attention Discovery:** `Dendron-H2-150M` beats `Transformer-150M` on sealed `wiki_test` at both `1024-ctx` (**`1.1357` vs. `1.1501` bpb**) and `2048-ctx` (**`1.1234` vs. `1.1347` bpb**), dominates sealed `actualizacion_estado` (**`84.0%` vs. `54.4%`**, `+29.6 pp`, $p = 1.17 \times 10^{-12}$) and `2048`-ctx `Heldout d1800` (**`86.0%` vs. `60.0%`**, `+26.0 pp`, $p = 2.35 \times 10^{-3}$), ties `MN_qa` (`40.43%` vs. `40.95%`) and negation (`60.0%` vs. `60.4%`), and retains **`41.85%` sealed `MN_qa`** (exceeding the full 12-layer Transformer!) and **`1.1591` bpb** with **all `3/3` Global Attention layers muted (`0` attention)**. Candidly, under the under-trained `1.62` tok/param Chinchilla ratio, `Transformer-150M` leads sealed OOD surface-form copy (`MN_sum` `54.15%` vs. `44.18%`, `ICL` `38.8%` vs. `6.4%`, `d1024` `63.2%` vs. `31.0%`).
+4. **`Phase2BankV3` (`0-BP`) Sealed Audit at `154M`:** `base_immutable_exact = True` (`sha256: dff141f8...`), sealed `wiki_test` drift **`+0.001174` bpb**, positive transfer **`-0.00696` bpb** on `explicaciones_test`, zero open-domain physics generation leak (`F1 == F2-V3` verbatim), and candid `+0.01825` bpb `relatos_test` drift (`D0_exp` narrative overlap).
+5. **Expanded Bilingual Monographs (`19` pages each, `10` vector figures):** Updated EN/ES PDFs (`paper/glypton_dendron_h2_paper_en.pdf`, `paper/glypton_dendron_h2_paper_es.pdf`) with `fig9` (Triton WY & `154M` CUDA scaling) and `fig10` (`154M` sealed benchmark & `0`-attention dual ablation).
 
 ---
 
@@ -83,14 +96,14 @@ glypton-dendron-h2/
 ## Quick Reproduction
 
 ```bash
-# 1. Run all 11 PyTorch numerical/architectural tests + 55 Lean 4.36.0 proofs + JSON ledger audit
+# 1. Run all 17 Python/Triton/Phase2V3 tests + 55 Lean 4.36.0 proofs + 12 JSON ledger audits
 python scripts/verify_all.py
 
-# 2. Regenerate all 8 publication-grade figures directly from results/ & lean/
+# 2. Regenerate all 10 publication-grade vector figures directly from results/ & lean/
 python paper/generate_figures.py
 
 # 3. Run interactive local CPU/CUDA chat with live Phase-2 0-BP continual learning
-python -m glypton_dendron_h2.chat_cli --dual path/to/trackg_dual.pt --bpe path/to/bpe_2048.json
+python -m glypton_dendron_h2.chat_cli --dual path/to/dual_checkpoint.pt --bpe path/to/bpe_2048.json
 ```
 
 ---
@@ -102,10 +115,10 @@ See [`CITATION.cff`](CITATION.cff) or cite:
 ```bibtex
 @misc{agreda2026glyptondendronh2,
   author       = {Agreda Gonzalez, Luis Eduardo},
-  title        = {Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation},
+  title        = {Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation (v2.0.0)},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25738856},
-  url          = {https://doi.org/10.5281/zenodo.25738856}
+  doi          = {10.5281/zenodo.25846258},
+  url          = {https://doi.org/10.5281/zenodo.25846258}
 }
 ```

@@ -1,4 +1,4 @@
-"""Generate SHA256SUMS.txt and clean Zenodo release ZIP for Glypton-Dendron-H2 v1.0.0."""
+"""Generate SHA256SUMS.txt and clean Zenodo release ZIP for Glypton-Dendron-H2 v2.0.0."""
 from __future__ import annotations
 
 import hashlib
@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ZIP_NAME = "Glypton-Dendron-H2-1.0.0-Zenodo-Release.zip"
+ZIP_NAME = "Glypton-Dendron-H2-2.0.0-Zenodo-Release.zip"
 
 EXCLUDE_DIRS = {".git", "__pycache__", ".pytest_cache"}
 EXCLUDE_EXTS = {".pt", ".olean", ".aux", ".bbl", ".blg", ".log", ".out", ".toc", ".zip"}
@@ -45,7 +45,7 @@ def main() -> None:
     zip_path = ROOT / ZIP_NAME
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for p in files + [ROOT / "SHA256SUMS.txt"]:
-            zf.write(p, arcname=f"glypton-dendron-h2-1.0.0/{p.relative_to(ROOT).as_posix()}")
+            zf.write(p, arcname=f"glypton-dendron-h2-2.0.0/{p.relative_to(ROOT).as_posix()}")
     print(f"Built {zip_path.name} ({zip_path.stat().st_size:,d} B, sha256={sha256_file(zip_path)[:16]}...)")
 
 
