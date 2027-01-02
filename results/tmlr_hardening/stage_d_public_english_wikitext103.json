@@ -1,0 +1,107 @@
+{
+  "tokenizer": "official_gpt2_tiktoken",
+  "vocab_size": 50257,
+  "en_tokens": 100000000,
+  "seed": 42,
+  "models": {
+    "dendron_h2": {
+      "variant": "dendron_h2",
+      "params": 49160312,
+      "kv_cache_layers": 2,
+      "dendron_layers": 6,
+      "tokens": 99991552,
+      "train_sec": 2886.2,
+      "avg_tok_s": 34644.0,
+      "rollbacks": 0,
+      "wikitext103_val": {
+        "ppl_tok": 30.6003,
+        "bpb": 1.066629,
+        "loss_nats": 3.421009,
+        "n_blocks": 241,
+        "total_tokens": 246784
+      },
+      "wikitext103_test": {
+        "ppl_tok": 30.7328,
+        "bpb": 1.087187,
+        "loss_nats": 3.425332,
+        "n_blocks": 276,
+        "total_tokens": 282624
+      },
+      "lambada_openai": {
+        "n_items": 1500,
+        "exact_match": 0.0433,
+        "ci95": [
+          0.0341,
+          0.0549
+        ],
+        "target_ppl": 1797.8558
+      }
+    },
+    "gdn_h2_plain": {
+      "variant": "gdn_h2_plain",
+      "params": 49148000,
+      "kv_cache_layers": 2,
+      "dendron_layers": 6,
+      "tokens": 99991552,
+      "train_sec": 2503.0,
+      "avg_tok_s": 39949.0,
+      "rollbacks": 0,
+      "wikitext103_val": {
+        "ppl_tok": 30.2849,
+        "bpb": 1.063399,
+        "loss_nats": 3.41065,
+        "n_blocks": 241,
+        "total_tokens": 246784
+      },
+      "wikitext103_test": {
+        "ppl_tok": 30.4085,
+        "bpb": 1.083819,
+        "loss_nats": 3.414721,
+        "n_blocks": 276,
+        "total_tokens": 282624
+      },
+      "lambada_openai": {
+        "n_items": 1500,
+        "exact_match": 0.0567,
+        "ci95": [
+          0.0461,
+          0.0695
+        ],
+        "target_ppl": 1896.8944
+      }
+    },
+    "transformer": {
+      "variant": "transformer",
+      "params": 49071104,
+      "kv_cache_layers": 8,
+      "dendron_layers": 0,
+      "tokens": 99991552,
+      "train_sec": 1722.5,
+      "avg_tok_s": 58051.0,
+      "rollbacks": 0,
+      "wikitext103_val": {
+        "ppl_tok": 31.6048,
+        "bpb": 1.0767,
+        "loss_nats": 3.453309,
+        "n_blocks": 241,
+        "total_tokens": 246784
+      },
+      "wikitext103_test": {
+        "ppl_tok": 31.4936,
+        "bpb": 1.094947,
+        "loss_nats": 3.449783,
+        "n_blocks": 276,
+        "total_tokens": 282624
+      },
+      "lambada_openai": {
+        "n_items": 1500,
+        "exact_match": 0.064,
+        "ci95": [
+          0.0527,
+          0.0775
+        ],
+        "target_ppl": 1161.7357
+      }
+    }
+  }
+}

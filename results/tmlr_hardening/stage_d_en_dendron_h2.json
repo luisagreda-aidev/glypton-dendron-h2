@@ -1,0 +1,33 @@
+{
+  "variant": "dendron_h2",
+  "params": 49160312,
+  "kv_cache_layers": 2,
+  "dendron_layers": 6,
+  "tokens": 99991552,
+  "train_sec": 2886.2,
+  "avg_tok_s": 34644.0,
+  "rollbacks": 0,
+  "wikitext103_val": {
+    "ppl_tok": 30.6003,
+    "bpb": 1.066629,
+    "loss_nats": 3.421009,
+    "n_blocks": 241,
+    "total_tokens": 246784
+  },
+  "wikitext103_test": {
+    "ppl_tok": 30.7328,
+    "bpb": 1.087187,
+    "loss_nats": 3.425332,
+    "n_blocks": 276,
+    "total_tokens": 282624
+  },
+  "lambada_openai": {
+    "n_items": 1500,
+    "exact_match": 0.0433,
+    "ci95": [
+      0.0341,
+      0.0549
+    ],
+    "target_ppl": 1797.8558
+  }
+}

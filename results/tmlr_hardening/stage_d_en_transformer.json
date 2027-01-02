@@ -1,0 +1,33 @@
+{
+  "variant": "transformer",
+  "params": 49071104,
+  "kv_cache_layers": 8,
+  "dendron_layers": 0,
+  "tokens": 99991552,
+  "train_sec": 1722.5,
+  "avg_tok_s": 58051.0,
+  "rollbacks": 0,
+  "wikitext103_val": {
+    "ppl_tok": 31.6048,
+    "bpb": 1.0767,
+    "loss_nats": 3.453309,
+    "n_blocks": 241,
+    "total_tokens": 246784
+  },
+  "wikitext103_test": {
+    "ppl_tok": 31.4936,
+    "bpb": 1.094947,
+    "loss_nats": 3.449783,
+    "n_blocks": 276,
+    "total_tokens": 282624
+  },
+  "lambada_openai": {
+    "n_items": 1500,
+    "exact_match": 0.064,
+    "ci95": [
+      0.0527,
+      0.0775
+    ],
+    "target_ppl": 1161.7357
+  }
+}

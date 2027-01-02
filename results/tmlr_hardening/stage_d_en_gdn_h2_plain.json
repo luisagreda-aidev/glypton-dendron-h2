@@ -1,0 +1,33 @@
+{
+  "variant": "gdn_h2_plain",
+  "params": 49148000,
+  "kv_cache_layers": 2,
+  "dendron_layers": 6,
+  "tokens": 99991552,
+  "train_sec": 2503.0,
+  "avg_tok_s": 39949.0,
+  "rollbacks": 0,
+  "wikitext103_val": {
+    "ppl_tok": 30.2849,
+    "bpb": 1.063399,
+    "loss_nats": 3.41065,
+    "n_blocks": 241,
+    "total_tokens": 246784
+  },
+  "wikitext103_test": {
+    "ppl_tok": 30.4085,
+    "bpb": 1.083819,
+    "loss_nats": 3.414721,
+    "n_blocks": 276,
+    "total_tokens": 282624
+  },
+  "lambada_openai": {
+    "n_items": 1500,
+    "exact_match": 0.0567,
+    "ci95": [
+      0.0461,
+      0.0695
+    ],
+    "target_ppl": 1896.8944
+  }
+}
