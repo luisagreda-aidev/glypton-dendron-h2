@@ -29,9 +29,10 @@ REQUIRED_RESULTS = [
 
 
 def main() -> None:
-    print("=== [1/3] Running Python Architecture, Triton & Phase2V3 Unit Tests ===")
+    print("=== [1/3] Running Python Architecture, Triton, Phase2V3 & Biophysical Ablation Unit Tests ===")
     subprocess.run([sys.executable, str(ROOT / "tests" / "test_glypton_dendron_h2.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "tests" / "test_triton_and_phase2_v3.py")], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tests" / "test_biophysical_ablation.py")], check=True)
 
     print("\n=== [2/3] Running Standalone Lean 4.36.0 Formal Proofs + Negative Controls ===")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_lean.py")], check=True)

@@ -28,6 +28,26 @@ class ModelCfg:
     dendron_v2: bool = True
     use_triton: bool = False
     triton_ieee: bool = True
+    # Controlled biophysical ablation toggles (all True = full Glypton-Dendron-H2;
+    # all False = iso-parameter Plain Gated DeltaNet-H2 comparator)
+    use_delays: bool = True
+    use_dcaap: bool = True
+    use_coincidence: bool = True
+    use_ampa_nmda_init: bool = True
+    tie_embeddings: bool = False
+
+    @classmethod
+    def plain_gdn_h2(cls, **overrides) -> "ModelCfg":
+        """Exact iso-topology 3:1 Plain Gated DeltaNet-H2 baseline (0 biophysical primitives)."""
+        kw = dict(
+            arch="dendron_h2",
+            use_delays=False,
+            use_dcaap=False,
+            use_coincidence=False,
+            use_ampa_nmda_init=False,
+        )
+        kw.update(overrides)
+        return cls(**kw)
 
 
 class RMSNorm(nn.Module):
@@ -189,15 +209,23 @@ class DendronM2BlockV2(nn.Module):
     def __init__(self, cfg: ModelCfg):
         super().__init__()
         d = cfg.width
-        h = cfg.dendron_heads if cfg.arch == "dendron_h2" else cfg.n_heads
+        h = cfg.dendron_heads if cfg.arch in ("dendron_h2", "gdn_h2_plain") else cfg.n_heads
         self.width, self.n_heads, self.head_dim = d, h, d // h
-        self.delays, self.chunk_size = tuple(cfg.delays), cfg.chunk_size
+        self.use_delays = bool(cfg.use_delays) and (cfg.arch != "gdn_h2_plain")
+        self.use_dcaap = bool(cfg.use_dcaap) and (cfg.arch != "gdn_h2_plain")
+        self.use_coincidence = bool(cfg.use_coincidence) and (cfg.arch != "gdn_h2_plain")
+        self.use_ampa_nmda_init = bool(cfg.use_ampa_nmda_init) and (cfg.arch != "gdn_h2_plain")
+        self.delays = tuple(cfg.delays) if self.use_delays else ()
+        self.chunk_size = cfg.chunk_size
         self.use_triton = bool(cfg.use_triton)
         self.triton_ieee = bool(cfg.triton_ieee)
         ff_dim = int(cfg.ff_dim) if cfg.ff_dim is not None else max(64, ((int((d * 7) / 3) + 31) // 32) * 32)
 
         self.norm1 = RMSNorm(d)
-        self.w_delay = nn.Parameter(torch.randn(len(self.delays), d) * (0.15 / math.sqrt(len(self.delays))))
+        if self.use_delays:
+            self.w_delay = nn.Parameter(torch.randn(len(self.delays), d) * (0.15 / math.sqrt(len(self.delays))))
+        else:
+            self.register_parameter("w_delay", None)
         self.w_qkv = nn.Linear(d, 3 * d, bias=False)
         self.conv_q = CausalDepthwiseConv4(d)
         self.conv_k = CausalDepthwiseConv4(d)
@@ -205,14 +233,21 @@ class DendronM2BlockV2(nn.Module):
 
         self.w_lam = nn.Linear(d, h, bias=True)
         self.w_eta = nn.Linear(d, h, bias=True)
-        if h == 4:
-            taus = torch.tensor([8.0, 64.0, 512.0, 4096.0], dtype=torch.float32)
+        if self.use_ampa_nmda_init:
+            if h == 4:
+                taus = torch.tensor([8.0, 64.0, 512.0, 4096.0], dtype=torch.float32)
+            else:
+                taus = torch.logspace(math.log10(4.0), math.log10(4500.0), h)
+            self.log_A = nn.Parameter(torch.log(1.0 / (taus * math.log(2.0))))
         else:
-            taus = torch.logspace(math.log10(4.0), math.log10(4500.0), h)
-        self.log_A = nn.Parameter(torch.log(1.0 / (taus * math.log(2.0))))
+            # Standard uniform Gated DeltaNet decay rate initialization (A_h = 1.0 -> log_A = 0.0)
+            self.log_A = nn.Parameter(torch.zeros(h, dtype=torch.float32))
 
         self.o_norm = HeadRMSNorm(h, self.head_dim, eps=1e-4, init_scale=0.5)
-        self.alpha = nn.Parameter(torch.full((h,), 0.4))
+        if self.use_coincidence:
+            self.alpha = nn.Parameter(torch.full((h,), 0.4))
+        else:
+            self.register_parameter("alpha", None)
         self.w_ogate = nn.Linear(d, h, bias=True)
         self.w_o = nn.Linear(d, d, bias=False)
 
@@ -229,8 +264,11 @@ class DendronM2BlockV2(nn.Module):
             nn.init.normal_(self.w_lam.weight, std=0.02)
             nn.init.zeros_(self.w_lam.bias)
             nn.init.normal_(self.w_eta.weight, std=0.02)
-            b_beta = torch.tensor([-0.6, -1.6, -2.8, -4.0], dtype=torch.float32) if self.n_heads == 4 else torch.linspace(-0.4, -3.2, self.n_heads)
-            self.w_eta.bias.copy_(b_beta)
+            if self.use_ampa_nmda_init:
+                b_beta = torch.tensor([-0.6, -1.6, -2.8, -4.0], dtype=torch.float32) if self.n_heads == 4 else torch.linspace(-0.4, -3.2, self.n_heads)
+                self.w_eta.bias.copy_(b_beta)
+            else:
+                nn.init.zeros_(self.w_eta.bias)
             nn.init.normal_(self.w_ogate.weight, std=0.02)
             nn.init.constant_(self.w_ogate.bias, 1.0)
 
@@ -241,22 +279,29 @@ class DendronM2BlockV2(nn.Module):
 
         if not ablate_memory:
             xn = self.norm1(x)
-            c_t = torch.zeros_like(xn)
-            for k, del_k in enumerate(self.delays):
-                if del_k < T:
-                    shifted = F.pad(xn[:, :-del_k, :], (0, 0, del_k, 0))
-                    c_t = c_t + shifted * self.w_delay[k].view(1, 1, -1)
-            u_d = xn + c_t
+            if self.use_delays and self.w_delay is not None:
+                c_t = torch.zeros_like(xn)
+                for k, del_k in enumerate(self.delays):
+                    if del_k < T:
+                        shifted = F.pad(xn[:, :-del_k, :], (0, 0, del_k, 0))
+                        c_t = c_t + shifted * self.w_delay[k].view(1, 1, -1)
+                u_d = xn + c_t
+            else:
+                u_d = xn
 
             q_in, k_in, v_in = self.w_qkv(u_d).chunk(3, dim=-1)
             q_c = F.silu(self.conv_q(q_in))
             k_c = F.silu(self.conv_k(k_in))
-            if self.use_triton:
-                from .triton_wy_deltanet import fused_wy_gated_deltanet, triton_dcaap
+            v_conv = self.conv_v(v_in)
+            if self.use_dcaap:
+                if self.use_triton:
+                    from .triton_wy_deltanet import triton_dcaap
 
-                v_c = triton_dcaap(self.conv_v(v_in))
+                    v_c = triton_dcaap(v_conv)
+                else:
+                    v_c = dendron_dcaap(v_conv)
             else:
-                v_c = dendron_dcaap(self.conv_v(v_in))
+                v_c = F.silu(v_conv)
 
             q_raw = q_c.view(B, T, H, dh).transpose(1, 2)
             k_raw = k_c.view(B, T, H, dh).transpose(1, 2)
@@ -268,10 +313,12 @@ class DendronM2BlockV2(nn.Module):
             A = torch.exp(self.log_A.float().clamp(-10.0, 2.0)).view(1, H, 1)
             log_lam = -A * F.softplus(self.w_lam(u_d).float().transpose(1, 2))
             beta = 1.999 * torch.sigmoid(self.w_eta(u_d).float().transpose(1, 2))
-            if self.training:
+            if self.training and self.use_ampa_nmda_init:
                 self.last_beta_long_mean = beta[:, H // 2 :, :].mean()
 
             if self.use_triton:
+                from .triton_wy_deltanet import fused_wy_gated_deltanet
+
                 a_raw_h, _ = fused_wy_gated_deltanet(
                     q_hat, k_hat, v_raw, log_lam, beta,
                     chunk_size=self.chunk_size, use_triton=True, use_ieee=self.triton_ieee,
@@ -280,10 +327,21 @@ class DendronM2BlockV2(nn.Module):
                 a_raw_h, _ = chunkwise_wy_gated_deltanet(q_hat, k_hat, v_raw, log_lam, beta, chunk_size=self.chunk_size)
             a_norm_h = self.o_norm(a_raw_h)
 
-            basal_act = triton_dcaap(u_d) if self.use_triton else dendron_dcaap(u_d)
-            basal_h = basal_act.view(B, T, H, dh).transpose(1, 2)
-            alp = self.alpha.clamp(-2.0, 2.0).view(1, H, 1, 1)
-            coinc_h = a_norm_h + alp * (basal_h * torch.tanh(a_norm_h))
+            if self.use_coincidence and self.alpha is not None:
+                if self.use_dcaap:
+                    if self.use_triton:
+                        from .triton_wy_deltanet import triton_dcaap
+
+                        basal_act = triton_dcaap(u_d)
+                    else:
+                        basal_act = dendron_dcaap(u_d)
+                else:
+                    basal_act = F.silu(u_d)
+                basal_h = basal_act.view(B, T, H, dh).transpose(1, 2)
+                alp = self.alpha.clamp(-2.0, 2.0).view(1, H, 1, 1)
+                coinc_h = a_norm_h + alp * (basal_h * torch.tanh(a_norm_h))
+            else:
+                coinc_h = a_norm_h
             og = torch.sigmoid(self.w_ogate(xn)).transpose(1, 2).unsqueeze(-1)
             mem_out = (coinc_h * og).transpose(1, 2).contiguous().view(B, T, D)
             x = x + self.w_o(mem_out)
@@ -342,7 +400,7 @@ class GlyptonDualBackboneV2(nn.Module):
         layers = []
         global_set = set(cfg.global_attn_layers)
         for i in range(cfg.n_layers):
-            if cfg.arch == "dendron_h2":
+            if cfg.arch in ("dendron_h2", "gdn_h2_plain"):
                 if i in global_set:
                     gcfg = ModelCfg(**{**asdict(cfg), "window": max(cfg.window, cfg.max_seq_len)})
                     layers.append(WindowAttnBlock(gcfg))
@@ -357,7 +415,9 @@ class GlyptonDualBackboneV2(nn.Module):
                 layers.append(WindowAttnBlock(tcfg))
         self.layers = nn.ModuleList(layers)
         self.out_norm = RMSNorm(cfg.width)
-        self.lm_head = nn.Linear(cfg.width, cfg.vocab_size, bias=True)
+        self.lm_head = nn.Linear(cfg.width, cfg.vocab_size, bias=not cfg.tie_embeddings)
+        if cfg.tie_embeddings:
+            self.lm_head.weight = self.embed.weight
         cos, sin = build_rope_cache(max(cfg.max_seq_len * 2, 4096), cfg.width // cfg.n_heads, torch.device("cpu"))
         self.register_buffer("rope_cos", cos, persistent=False)
         self.register_buffer("rope_sin", sin, persistent=False)
