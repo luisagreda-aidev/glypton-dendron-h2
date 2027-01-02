@@ -1,0 +1,267 @@
+=== GLYPTON-DENDRON-H2 TMLR JOURNAL-HARDENING SUITE | dev=cuda | triton=True | stages=['A', 'B', 'C', 'D'] | seeds=[42, 137, 2026] | dry_run=False ===
+[SKIP DONE] Stage C already saved in stage_c_public_spanish_154m.json
+
+================ STAGE D: PUBLIC ENGLISH BENCHMARK (WIKITEXT-103 + LAMBADA, GPT-2 BPE) ================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  [LAMBADA OK] Loaded 1500 items from EleutherAI/lambada_openai
+
+=== [ENGLISH WT-103 | dendron_h2] params=49,160,312 (tied GPT-2) | kv=2 | steps=6103 (100.0M tok) ===
+  [EN-dendron_h2] step    1/6103 | tok=  0.0M |    2.0s (   8004 tok/s) | loss=10.9243
+  [EN-dendron_h2] step  600/6103 | tok=  9.8M |  284.6s (  34538 tok/s) | loss=4.5726
+  [EN-dendron_h2] step 1200/6103 | tok= 19.7M |  568.0s (  34614 tok/s) | loss=4.2289
+  [EN-dendron_h2] step 1800/6103 | tok= 29.5M |  851.7s (  34628 tok/s) | loss=3.9449
+  [EN-dendron_h2] step 2400/6103 | tok= 39.3M | 1135.3s (  34637 tok/s) | loss=3.6589
+  [EN-dendron_h2] step 3000/6103 | tok= 49.2M | 1418.6s (  34649 tok/s) | loss=3.5452
+  [EN-dendron_h2] step 3600/6103 | tok= 59.0M | 1702.3s (  34648 tok/s) | loss=3.6578
+  [EN-dendron_h2] step 4200/6103 | tok= 68.8M | 1986.5s (  34641 tok/s) | loss=3.6476
+  [EN-dendron_h2] step 4800/6103 | tok= 78.6M | 2270.2s (  34642 tok/s) | loss=3.4773
+  [EN-dendron_h2] step 5400/6103 | tok= 88.5M | 2553.9s (  34642 tok/s) | loss=3.3634
+  [EN-dendron_h2] step 6000/6103 | tok= 98.3M | 2837.6s (  34643 tok/s) | loss=3.4314
+  [EN-dendron_h2] step 6103/6103 | tok=100.0M | 2886.2s (  34644 tok/s) | loss=3.2415
+  >>> [EN dendron_h2] WT-103 test PPL=30.73 (bpb=1.0872) | LAMBADA acc=4.33% (PPL=1797.86)
+
+=== [ENGLISH WT-103 | gdn_h2_plain] params=49,148,000 (tied GPT-2) | kv=2 | steps=6103 (100.0M tok) ===
+  [EN-gdn_h2_plain] step    1/6103 | tok=  0.0M |    0.6s (  25802 tok/s) | loss=10.9104
+  [EN-gdn_h2_plain] step  600/6103 | tok=  9.8M |  246.2s (  39935 tok/s) | loss=4.6532
+  [EN-gdn_h2_plain] step 1200/6103 | tok= 19.7M |  492.3s (  39937 tok/s) | loss=4.2654
+  [EN-gdn_h2_plain] step 1800/6103 | tok= 29.5M |  738.7s (  39924 tok/s) | loss=3.9384
+  [EN-gdn_h2_plain] step 2400/6103 | tok= 39.3M |  984.9s (  39924 tok/s) | loss=3.6465
+  [EN-gdn_h2_plain] step 3000/6103 | tok= 49.2M | 1231.6s (  39909 tok/s) | loss=3.5335
+  [EN-gdn_h2_plain] step 3600/6103 | tok= 59.0M | 1477.7s (  39916 tok/s) | loss=3.6424
+  [EN-gdn_h2_plain] step 4200/6103 | tok= 68.8M | 1723.4s (  39928 tok/s) | loss=3.6308
+  [EN-gdn_h2_plain] step 4800/6103 | tok= 78.6M | 1969.2s (  39937 tok/s) | loss=3.4710
+  [EN-gdn_h2_plain] step 5400/6103 | tok= 88.5M | 2215.1s (  39942 tok/s) | loss=3.3565
+  [EN-gdn_h2_plain] step 6000/6103 | tok= 98.3M | 2460.9s (  39946 tok/s) | loss=3.4016
+  [EN-gdn_h2_plain] step 6103/6103 | tok=100.0M | 2503.0s (  39949 tok/s) | loss=3.2355
+  >>> [EN gdn_h2_plain] WT-103 test PPL=30.41 (bpb=1.0838) | LAMBADA acc=5.67% (PPL=1896.89)
+
+=== [ENGLISH WT-103 | transformer] params=49,071,104 (tied GPT-2) | kv=8 | steps=6103 (100.0M tok) ===
+  [EN-transformer] step    1/6103 | tok=  0.0M |    0.4s (  36976 tok/s) | loss=10.9318
+  [EN-transformer] step  600/6103 | tok=  9.8M |  169.0s (  58171 tok/s) | loss=4.7834
+  [EN-transformer] step 1200/6103 | tok= 19.7M |  338.1s (  58146 tok/s) | loss=4.2791
+  [EN-transformer] step 1800/6103 | tok= 29.5M |  507.4s (  58125 tok/s) | loss=3.9815
+  [EN-transformer] step 2400/6103 | tok= 39.3M |  676.8s (  58099 tok/s) | loss=3.6817
+  [EN-transformer] step 3000/6103 | tok= 49.2M |  846.2s (  58085 tok/s) | loss=3.5796
+  [EN-transformer] step 3600/6103 | tok= 59.0M | 1015.8s (  58067 tok/s) | loss=3.7052
+  [EN-transformer] step 4200/6103 | tok= 68.8M | 1185.2s (  58062 tok/s) | loss=3.6786
+  [EN-transformer] step 4800/6103 | tok= 78.6M | 1354.7s (  58054 tok/s) | loss=3.5182
+  [EN-transformer] step 5400/6103 | tok= 88.5M | 1524.1s (  58050 tok/s) | loss=3.3965
+  [EN-transformer] step 6000/6103 | tok= 98.3M | 1693.5s (  58050 tok/s) | loss=3.4729
+  [EN-transformer] step 6103/6103 | tok=100.0M | 1722.5s (  58051 tok/s) | loss=3.2807
+  >>> [EN transformer] WT-103 test PPL=31.49 (bpb=1.0949) | LAMBADA acc=6.40% (PPL=1161.74)
+[DATA HF ES OK] +272.6 MB fresh Wiki ES | +16,000 fresh QA
+[ES DATA CACHE OK] 37.1s | sents=80,000 | conv_blocks=5,963
+
+================ STAGE A: 3-WAY x 3-SEED BIOPHYSICAL COMPARISON (25.5M) ================
+
+=== [stageA_dendron_h2_s42] variant=dendron_h2 seed=42 | params=25,527,928 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_dendron_h2_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.4s (  43422 tok/s) | wloss=7.7967
+  [stageA_dendron_h2_s42 F1-ES] step  500/5187 | tok=  8.2M |  185.4s (  44195 tok/s) | wloss=2.9577
+  [stageA_dendron_h2_s42 F1-ES] step 1000/5187 | tok= 16.4M |  369.3s (  44366 tok/s) | wloss=2.5201
+  [stageA_dendron_h2_s42 F1-ES] step 1500/5187 | tok= 24.6M |  552.9s (  44449 tok/s) | wloss=2.3942
+  [stageA_dendron_h2_s42 F1-ES] step 2000/5187 | tok= 32.8M |  736.7s (  44482 tok/s) | wloss=2.2461
+  [stageA_dendron_h2_s42 F1-ES] step 2500/5187 | tok= 41.0M |  920.1s (  44518 tok/s) | wloss=2.1901
+  [stageA_dendron_h2_s42 F1-ES] step 3000/5187 | tok= 49.2M | 1102.8s (  44569 tok/s) | wloss=2.0969
+  [stageA_dendron_h2_s42 F1-ES] step 3500/5187 | tok= 57.3M | 1285.5s (  44608 tok/s) | wloss=2.0385
+  [stageA_dendron_h2_s42 F1-ES] step 3662/5187 | tok= 60.0M | 1344.6s (  44621 tok/s) | wloss=2.1197
+  [stageA_dendron_h2_s42 F2-MID] step 4000/5187 | tok= 65.5M | 1468.5s (  44627 tok/s) | wloss=1.8076
+  [stageA_dendron_h2_s42 F2-MID] step 4500/5187 | tok= 73.7M | 1651.5s (  44642 tok/s) | wloss=1.9620
+  [stageA_dendron_h2_s42 F2-POL] step 5000/5187 | tok= 81.9M | 1834.4s (  44659 tok/s) | wloss=1.8609
+  [stageA_dendron_h2_s42 F2-POL] step 5187/5187 | tok= 85.0M | 1902.5s (  44671 tok/s) | wloss=2.0901
+  >>> [SEALED stageA_dendron_h2_s42] wiki_test=1.2281 | MN_sum=61.75% | MN_qa=38.15% | upd=87.6% | d1024=22.4% | eval=77.4s
+
+=== [stageA_gdn_h2_plain_s42] variant=gdn_h2_plain seed=42 | params=25,515,616 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_gdn_h2_plain_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.3s (  56706 tok/s) | wloss=7.7919
+  [stageA_gdn_h2_plain_s42 F1-ES] step  500/5187 | tok=  8.2M |  149.2s (  54900 tok/s) | wloss=3.0367
+  [stageA_gdn_h2_plain_s42 F1-ES] step 1000/5187 | tok= 16.4M |  298.3s (  54917 tok/s) | wloss=2.5344
+  [stageA_gdn_h2_plain_s42 F1-ES] step 1500/5187 | tok= 24.6M |  447.6s (  54910 tok/s) | wloss=2.3694
+  [stageA_gdn_h2_plain_s42 F1-ES] step 2000/5187 | tok= 32.8M |  596.7s (  54915 tok/s) | wloss=2.2531
+  [stageA_gdn_h2_plain_s42 F1-ES] step 2500/5187 | tok= 41.0M |  745.9s (  54916 tok/s) | wloss=2.1810
+  [stageA_gdn_h2_plain_s42 F1-ES] step 3000/5187 | tok= 49.2M |  894.8s (  54929 tok/s) | wloss=2.0911
+  [stageA_gdn_h2_plain_s42 F1-ES] step 3500/5187 | tok= 57.3M | 1044.1s (  54923 tok/s) | wloss=2.0402
+  [stageA_gdn_h2_plain_s42 F1-ES] step 3662/5187 | tok= 60.0M | 1092.3s (  54926 tok/s) | wloss=2.1188
+  [stageA_gdn_h2_plain_s42 F2-MID] step 4000/5187 | tok= 65.5M | 1194.1s (  54883 tok/s) | wloss=1.7975
+  [stageA_gdn_h2_plain_s42 F2-MID] step 4500/5187 | tok= 73.7M | 1344.8s (  54825 tok/s) | wloss=1.9683
+  [stageA_gdn_h2_plain_s42 F2-POL] step 5000/5187 | tok= 81.9M | 1494.7s (  54807 tok/s) | wloss=1.8587
+  [stageA_gdn_h2_plain_s42 F2-POL] step 5187/5187 | tok= 85.0M | 1551.0s (  54791 tok/s) | wloss=2.0909
+  >>> [SEALED stageA_gdn_h2_plain_s42] wiki_test=1.2248 | MN_sum=41.35% | MN_qa=42.77% | upd=48.0% | d1024=2.8% | eval=65.0s
+
+=== [stageA_transformer_s42] variant=transformer seed=42 | params=25,438,720 | dendron=0 kv=8 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_transformer_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.2s ( 101679 tok/s) | wloss=7.8177
+  [stageA_transformer_s42 F1-ES] step  500/5187 | tok=  8.2M |   84.7s (  96751 tok/s) | wloss=3.2368
+  [stageA_transformer_s42 F1-ES] step 1000/5187 | tok= 16.4M |  169.5s (  96681 tok/s) | wloss=2.6053
+  [stageA_transformer_s42 F1-ES] step 1500/5187 | tok= 24.6M |  254.4s (  96614 tok/s) | wloss=2.4413
+  [stageA_transformer_s42 F1-ES] step 2000/5187 | tok= 32.8M |  339.1s (  96620 tok/s) | wloss=2.3150
+  [stageA_transformer_s42 F1-ES] step 2500/5187 | tok= 41.0M |  424.1s (  96592 tok/s) | wloss=2.2470
+  [stageA_transformer_s42 F1-ES] step 3000/5187 | tok= 49.2M |  508.9s (  96579 tok/s) | wloss=2.1682
+  [stageA_transformer_s42 F1-ES] step 3500/5187 | tok= 57.3M |  593.7s (  96581 tok/s) | wloss=2.1046
+  [stageA_transformer_s42 F1-ES] step 3662/5187 | tok= 60.0M |  621.2s (  96590 tok/s) | wloss=2.1944
+  [stageA_transformer_s42 F2-MID] step 4000/5187 | tok= 65.5M |  679.2s (  96483 tok/s) | wloss=1.8714
+  [stageA_transformer_s42 F2-MID] step 4500/5187 | tok= 73.7M |  765.0s (  96370 tok/s) | wloss=2.0418
+  [stageA_transformer_s42 F2-POL] step 5000/5187 | tok= 81.9M |  850.7s (  96297 tok/s) | wloss=1.9316
+  [stageA_transformer_s42 F2-POL] step 5187/5187 | tok= 85.0M |  882.4s (  96314 tok/s) | wloss=2.1653
+  >>> [SEALED stageA_transformer_s42] wiki_test=1.2630 | MN_sum=41.17% | MN_qa=41.08% | upd=53.2% | d1024=33.8% | eval=32.3s
+
+=== [stageA_dendron_h2_s137] variant=dendron_h2 seed=137 | params=25,527,928 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_dendron_h2_s137 F1-ES] step    1/5187 | tok=  0.0M |    0.4s (  44363 tok/s) | wloss=7.8002
+  [stageA_dendron_h2_s137 F1-ES] step  500/5187 | tok=  8.2M |  182.1s (  44998 tok/s) | wloss=2.8170
+  [stageA_dendron_h2_s137 F1-ES] step 1000/5187 | tok= 16.4M |  363.8s (  45040 tok/s) | wloss=2.3897
+  [stageA_dendron_h2_s137 F1-ES] step 1500/5187 | tok= 24.6M |  545.4s (  45057 tok/s) | wloss=2.3338
+  [stageA_dendron_h2_s137 F1-ES] step 2000/5187 | tok= 32.8M |  727.0s (  45070 tok/s) | wloss=2.2598
+  [stageA_dendron_h2_s137 F1-ES] step 2500/5187 | tok= 41.0M |  908.1s (  45103 tok/s) | wloss=2.1996
+  [stageA_dendron_h2_s137 F1-ES] step 3000/5187 | tok= 49.2M | 1089.2s (  45128 tok/s) | wloss=2.1740
+  [stageA_dendron_h2_s137 F1-ES] step 3500/5187 | tok= 57.3M | 1270.1s (  45151 tok/s) | wloss=1.9867
+  [stageA_dendron_h2_s137 F1-ES] step 3662/5187 | tok= 60.0M | 1328.8s (  45153 tok/s) | wloss=2.0639
+  [stageA_dendron_h2_s137 F2-MID] step 4000/5187 | tok= 65.5M | 1452.2s (  45129 tok/s) | wloss=1.9879
+  [stageA_dendron_h2_s137 F2-MID] step 4500/5187 | tok= 73.7M | 1634.4s (  45109 tok/s) | wloss=1.9457
+  [stageA_dendron_h2_s137 F2-POL] step 5000/5187 | tok= 81.9M | 1816.6s (  45096 tok/s) | wloss=1.9477
+  [stageA_dendron_h2_s137 F2-POL] step 5187/5187 | tok= 85.0M | 1884.1s (  45107 tok/s) | wloss=1.7121
+  >>> [SEALED stageA_dendron_h2_s137] wiki_test=1.2313 | MN_sum=37.82% | MN_qa=57.69% | upd=66.8% | d1024=6.8% | eval=78.0s
+
+=== [stageA_gdn_h2_plain_s137] variant=gdn_h2_plain seed=137 | params=25,515,616 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_gdn_h2_plain_s137 F1-ES] step    1/5187 | tok=  0.0M |    0.3s (  56457 tok/s) | wloss=7.7719
+  [stageA_gdn_h2_plain_s137 F1-ES] step  500/5187 | tok=  8.2M |  148.9s (  55002 tok/s) | wloss=2.8666
+  [stageA_gdn_h2_plain_s137 F1-ES] step 1000/5187 | tok= 16.4M |  298.3s (  54929 tok/s) | wloss=2.3966
+  [stageA_gdn_h2_plain_s137 F1-ES] step 1500/5187 | tok= 24.6M |  447.6s (  54903 tok/s) | wloss=2.3264
+  [stageA_gdn_h2_plain_s137 F1-ES] step 2000/5187 | tok= 32.8M |  597.3s (  54864 tok/s) | wloss=2.2533
+  [stageA_gdn_h2_plain_s137 F1-ES] step 2500/5187 | tok= 41.0M |  748.0s (  54759 tok/s) | wloss=2.1636
+  [stageA_gdn_h2_plain_s137 F1-ES] step 3000/5187 | tok= 49.2M |  900.0s (  54615 tok/s) | wloss=2.1562
+  [stageA_gdn_h2_plain_s137 F1-ES] step 3500/5187 | tok= 57.3M | 1050.9s (  54567 tok/s) | wloss=1.9776
+  [stageA_gdn_h2_plain_s137 F1-ES] step 3662/5187 | tok= 60.0M | 1099.6s (  54564 tok/s) | wloss=2.0511
+  [stageA_gdn_h2_plain_s137 F2-MID] step 4000/5187 | tok= 65.5M | 1203.0s (  54476 tok/s) | wloss=1.9713
+  [stageA_gdn_h2_plain_s137 F2-MID] step 4500/5187 | tok= 73.7M | 1353.7s (  54463 tok/s) | wloss=1.9276
+  [stageA_gdn_h2_plain_s137 F2-POL] step 5000/5187 | tok= 81.9M | 1506.0s (  54397 tok/s) | wloss=1.9402
+  [stageA_gdn_h2_plain_s137 F2-POL] step 5187/5187 | tok= 85.0M | 1562.1s (  54402 tok/s) | wloss=1.6964
+  >>> [SEALED stageA_gdn_h2_plain_s137] wiki_test=1.2201 | MN_sum=50.37% | MN_qa=40.18% | upd=50.0% | d1024=10.2% | eval=66.2s
+
+=== [stageA_transformer_s137] variant=transformer seed=137 | params=25,438,720 | dendron=0 kv=8 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_transformer_s137 F1-ES] step    1/5187 | tok=  0.0M |    0.2s ( 101683 tok/s) | wloss=7.7677
+  [stageA_transformer_s137 F1-ES] step  500/5187 | tok=  8.2M |   84.9s (  96436 tok/s) | wloss=3.1077
+  [stageA_transformer_s137 F1-ES] step 1000/5187 | tok= 16.4M |  169.8s (  96502 tok/s) | wloss=2.4756
+  [stageA_transformer_s137 F1-ES] step 1500/5187 | tok= 24.6M |  254.6s (  96546 tok/s) | wloss=2.4092
+  [stageA_transformer_s137 F1-ES] step 2000/5187 | tok= 32.8M |  339.6s (  96500 tok/s) | wloss=2.3196
+  [stageA_transformer_s137 F1-ES] step 2500/5187 | tok= 41.0M |  424.5s (  96491 tok/s) | wloss=2.2389
+  [stageA_transformer_s137 F1-ES] step 3000/5187 | tok= 49.2M |  509.5s (  96463 tok/s) | wloss=2.2269
+  [stageA_transformer_s137 F1-ES] step 3500/5187 | tok= 57.3M |  594.5s (  96454 tok/s) | wloss=2.0529
+  [stageA_transformer_s137 F1-ES] step 3662/5187 | tok= 60.0M |  622.1s (  96445 tok/s) | wloss=2.1327
+  [stageA_transformer_s137 F2-MID] step 4000/5187 | tok= 65.5M |  680.2s (  96347 tok/s) | wloss=2.0507
+  [stageA_transformer_s137 F2-MID] step 4500/5187 | tok= 73.7M |  766.4s (  96201 tok/s) | wloss=1.9952
+  [stageA_transformer_s137 F2-POL] step 5000/5187 | tok= 81.9M |  852.1s (  96140 tok/s) | wloss=2.0162
+  [stageA_transformer_s137 F2-POL] step 5187/5187 | tok= 85.0M |  883.8s (  96153 tok/s) | wloss=1.7739
+  >>> [SEALED stageA_transformer_s137] wiki_test=1.2608 | MN_sum=61.20% | MN_qa=43.48% | upd=49.6% | d1024=52.0% | eval=32.4s
+
+=== [stageA_dendron_h2_s2026] variant=dendron_h2 seed=2026 | params=25,527,928 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_dendron_h2_s2026 F1-ES] step    1/5187 | tok=  0.0M |    0.4s (  45852 tok/s) | wloss=7.8082
+  [stageA_dendron_h2_s2026 F1-ES] step  500/5187 | tok=  8.2M |  181.3s (  45196 tok/s) | wloss=2.7336
+  [stageA_dendron_h2_s2026 F1-ES] step 1000/5187 | tok= 16.4M |  362.1s (  45251 tok/s) | wloss=2.6715
+  [stageA_dendron_h2_s2026 F1-ES] step 1500/5187 | tok= 24.6M |  542.9s (  45267 tok/s) | wloss=2.3319
+  [stageA_dendron_h2_s2026 F1-ES] step 2000/5187 | tok= 32.8M |  723.5s (  45290 tok/s) | wloss=2.2600
+  [stageA_dendron_h2_s2026 F1-ES] step 2500/5187 | tok= 41.0M |  904.4s (  45290 tok/s) | wloss=2.0747
+  [stageA_dendron_h2_s2026 F1-ES] step 3000/5187 | tok= 49.2M | 1085.0s (  45301 tok/s) | wloss=1.9605
+  [stageA_dendron_h2_s2026 F1-ES] step 3500/5187 | tok= 57.3M | 1265.3s (  45321 tok/s) | wloss=2.1178
+  [stageA_dendron_h2_s2026 F1-ES] step 3662/5187 | tok= 60.0M | 1323.6s (  45329 tok/s) | wloss=2.2484
+  [stageA_dendron_h2_s2026 F2-MID] step 4000/5187 | tok= 65.5M | 1446.3s (  45314 tok/s) | wloss=2.0052
+  [stageA_dendron_h2_s2026 F2-MID] step 4500/5187 | tok= 73.7M | 1627.3s (  45306 tok/s) | wloss=1.8873
+  [stageA_dendron_h2_s2026 F2-POL] step 5000/5187 | tok= 81.9M | 1808.1s (  45307 tok/s) | wloss=2.0432
+  [stageA_dendron_h2_s2026 F2-POL] step 5187/5187 | tok= 85.0M | 1875.3s (  45316 tok/s) | wloss=1.8923
+  >>> [SEALED stageA_dendron_h2_s2026] wiki_test=1.2322 | MN_sum=41.14% | MN_qa=37.54% | upd=52.8% | d1024=6.8% | eval=76.1s
+
+=== [stageA_gdn_h2_plain_s2026] variant=gdn_h2_plain seed=2026 | params=25,515,616 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_gdn_h2_plain_s2026 F1-ES] step    1/5187 | tok=  0.0M |    0.3s (  49340 tok/s) | wloss=7.7782
+  [stageA_gdn_h2_plain_s2026 F1-ES] step  500/5187 | tok=  8.2M |  148.6s (  55120 tok/s) | wloss=2.7657
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 1000/5187 | tok= 16.4M |  297.1s (  55147 tok/s) | wloss=2.6438
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 1500/5187 | tok= 24.6M |  446.2s (  55074 tok/s) | wloss=2.2974
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 2000/5187 | tok= 32.8M |  595.0s (  55069 tok/s) | wloss=2.2407
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 2500/5187 | tok= 41.0M |  743.8s (  55067 tok/s) | wloss=2.0614
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 3000/5187 | tok= 49.2M |  892.6s (  55069 tok/s) | wloss=1.9257
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 3500/5187 | tok= 57.3M | 1041.5s (  55057 tok/s) | wloss=2.0893
+  [stageA_gdn_h2_plain_s2026 F1-ES] step 3662/5187 | tok= 60.0M | 1089.8s (  55056 tok/s) | wloss=2.2346
+  [stageA_gdn_h2_plain_s2026 F2-MID] step 4000/5187 | tok= 65.5M | 1190.8s (  55034 tok/s) | wloss=1.9987
+  [stageA_gdn_h2_plain_s2026 F2-MID] step 4500/5187 | tok= 73.7M | 1340.1s (  55015 tok/s) | wloss=1.8710
+  [stageA_gdn_h2_plain_s2026 F2-POL] step 5000/5187 | tok= 81.9M | 1489.4s (  55001 tok/s) | wloss=2.0265
+  [stageA_gdn_h2_plain_s2026 F2-POL] step 5187/5187 | tok= 85.0M | 1544.8s (  55013 tok/s) | wloss=1.8750
+  >>> [SEALED stageA_gdn_h2_plain_s2026] wiki_test=1.2208 | MN_sum=43.26% | MN_qa=39.08% | upd=49.2% | d1024=12.6% | eval=63.7s
+
+=== [stageA_transformer_s2026] variant=transformer seed=2026 | params=25,438,720 | dendron=0 kv=8 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageA_transformer_s2026 F1-ES] step    1/5187 | tok=  0.0M |    0.2s ( 101828 tok/s) | wloss=7.7712
+  [stageA_transformer_s2026 F1-ES] step  500/5187 | tok=  8.2M |   84.7s (  96714 tok/s) | wloss=2.9952
+  [stageA_transformer_s2026 F1-ES] step 1000/5187 | tok= 16.4M |  169.1s (  96913 tok/s) | wloss=2.6996
+  [stageA_transformer_s2026 F1-ES] step 1500/5187 | tok= 24.6M |  253.3s (  97034 tok/s) | wloss=2.3492
+  [stageA_transformer_s2026 F1-ES] step 2000/5187 | tok= 32.8M |  337.3s (  97152 tok/s) | wloss=2.2903
+  [stageA_transformer_s2026 F1-ES] step 2500/5187 | tok= 41.0M |  421.2s (  97235 tok/s) | wloss=2.1173
+  [stageA_transformer_s2026 F1-ES] step 3000/5187 | tok= 49.2M |  505.7s (  97200 tok/s) | wloss=1.9777
+  [stageA_transformer_s2026 F1-ES] step 3500/5187 | tok= 57.3M |  590.7s (  97082 tok/s) | wloss=2.1407
+  [stageA_transformer_s2026 F1-ES] step 3662/5187 | tok= 60.0M |  618.2s (  97061 tok/s) | wloss=2.2959
+  [stageA_transformer_s2026 F2-MID] step 4000/5187 | tok= 65.5M |  676.5s (  96873 tok/s) | wloss=2.0485
+  [stageA_transformer_s2026 F2-MID] step 4500/5187 | tok= 73.7M |  761.9s (  96773 tok/s) | wloss=1.9203
+  [stageA_transformer_s2026 F2-POL] step 5000/5187 | tok= 81.9M |  847.1s (  96707 tok/s) | wloss=2.0802
+  [stageA_transformer_s2026 F2-POL] step 5187/5187 | tok= 85.0M |  878.7s (  96720 tok/s) | wloss=1.9371
+  >>> [SEALED stageA_transformer_s2026] wiki_test=1.2541 | MN_sum=40.22% | MN_qa=45.51% | upd=50.4% | d1024=28.2% | eval=31.6s
+
+================ STAGE B: LEAVE-ONE-OUT BIOPHYSICAL ABLATIONS (seed=42) ================
+
+=== [stageB_ablate_no_delays_s42] variant=ablate_no_delays seed=42 | params=25,515,640 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageB_ablate_no_delays_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.3s (  53118 tok/s) | wloss=7.7980
+  [stageB_ablate_no_delays_s42 F1-ES] step  500/5187 | tok=  8.2M |  158.1s (  51832 tok/s) | wloss=2.9590
+  [stageB_ablate_no_delays_s42 F1-ES] step 1000/5187 | tok= 16.4M |  315.5s (  51933 tok/s) | wloss=2.5303
+  [stageB_ablate_no_delays_s42 F1-ES] step 1500/5187 | tok= 24.6M |  473.6s (  51892 tok/s) | wloss=2.4052
+  [stageB_ablate_no_delays_s42 F1-ES] step 2000/5187 | tok= 32.8M |  631.3s (  51904 tok/s) | wloss=2.2509
+  [stageB_ablate_no_delays_s42 F1-ES] step 2500/5187 | tok= 41.0M |  789.4s (  51885 tok/s) | wloss=2.2021
+  [stageB_ablate_no_delays_s42 F1-ES] step 3000/5187 | tok= 49.2M |  947.2s (  51890 tok/s) | wloss=2.1005
+  [stageB_ablate_no_delays_s42 F1-ES] step 3500/5187 | tok= 57.3M | 1105.1s (  51892 tok/s) | wloss=2.0603
+  [stageB_ablate_no_delays_s42 F1-ES] step 3662/5187 | tok= 60.0M | 1156.2s (  51892 tok/s) | wloss=2.1175
+  [stageB_ablate_no_delays_s42 F2-MID] step 4000/5187 | tok= 65.5M | 1263.6s (  51863 tok/s) | wloss=1.8133
+  [stageB_ablate_no_delays_s42 F2-MID] step 4500/5187 | tok= 73.7M | 1422.7s (  51823 tok/s) | wloss=1.9668
+  [stageB_ablate_no_delays_s42 F2-POL] step 5000/5187 | tok= 81.9M | 1581.1s (  51811 tok/s) | wloss=1.8580
+  [stageB_ablate_no_delays_s42 F2-POL] step 5187/5187 | tok= 85.0M | 1640.2s (  51813 tok/s) | wloss=2.0943
+  >>> [SEALED stageB_ablate_no_delays_s42] wiki_test=1.2286 | MN_sum=54.86% | MN_qa=43.78% | upd=96.4% | d1024=25.4% | eval=68.6s
+
+=== [stageB_ablate_no_dcaap_s42] variant=ablate_no_dcaap seed=42 | params=25,527,928 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageB_ablate_no_dcaap_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.3s (  46858 tok/s) | wloss=7.7839
+  [stageB_ablate_no_dcaap_s42 F1-ES] step  500/5187 | tok=  8.2M |  179.4s (  45654 tok/s) | wloss=2.9485
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 1000/5187 | tok= 16.4M |  359.1s (  45626 tok/s) | wloss=2.5051
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 1500/5187 | tok= 24.6M |  539.2s (  45579 tok/s) | wloss=2.3862
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 2000/5187 | tok= 32.8M |  718.6s (  45597 tok/s) | wloss=2.2384
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 2500/5187 | tok= 41.0M |  897.4s (  45644 tok/s) | wloss=2.1960
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 3000/5187 | tok= 49.2M | 1076.2s (  45672 tok/s) | wloss=2.0920
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 3500/5187 | tok= 57.3M | 1255.3s (  45682 tok/s) | wloss=2.0362
+  [stageB_ablate_no_dcaap_s42 F1-ES] step 3662/5187 | tok= 60.0M | 1313.2s (  45690 tok/s) | wloss=2.1144
+  [stageB_ablate_no_dcaap_s42 F2-MID] step 4000/5187 | tok= 65.5M | 1434.6s (  45683 tok/s) | wloss=1.8049
+  [stageB_ablate_no_dcaap_s42 F2-MID] step 4500/5187 | tok= 73.7M | 1614.1s (  45677 tok/s) | wloss=1.9703
+  [stageB_ablate_no_dcaap_s42 F2-POL] step 5000/5187 | tok= 81.9M | 1793.5s (  45676 tok/s) | wloss=1.8481
+  [stageB_ablate_no_dcaap_s42 F2-POL] step 5187/5187 | tok= 85.0M | 1860.3s (  45683 tok/s) | wloss=2.0871
+  >>> [SEALED stageB_ablate_no_dcaap_s42] wiki_test=1.2233 | MN_sum=41.91% | MN_qa=41.35% | upd=64.0% | d1024=19.8% | eval=74.9s
+
+=== [stageB_ablate_no_coincidence_s42] variant=ablate_no_coincidence seed=42 | params=25,527,904 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageB_ablate_no_coincidence_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.3s (  48658 tok/s) | wloss=7.8015
+  [stageB_ablate_no_coincidence_s42 F1-ES] step  500/5187 | tok=  8.2M |  171.8s (  47678 tok/s) | wloss=2.9580
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 1000/5187 | tok= 16.4M |  343.4s (  47717 tok/s) | wloss=2.5284
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 1500/5187 | tok= 24.6M |  514.8s (  47739 tok/s) | wloss=2.3869
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 2000/5187 | tok= 32.8M |  686.2s (  47755 tok/s) | wloss=2.2474
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 2500/5187 | tok= 41.0M |  857.5s (  47764 tok/s) | wloss=2.1897
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 3000/5187 | tok= 49.2M | 1029.0s (  47766 tok/s) | wloss=2.1032
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 3500/5187 | tok= 57.3M | 1201.1s (  47742 tok/s) | wloss=2.0456
+  [stageB_ablate_no_coincidence_s42 F1-ES] step 3662/5187 | tok= 60.0M | 1257.2s (  47725 tok/s) | wloss=2.1251
+  [stageB_ablate_no_coincidence_s42 F2-MID] step 4000/5187 | tok= 65.5M | 1374.3s (  47686 tok/s) | wloss=1.8071
+  [stageB_ablate_no_coincidence_s42 F2-MID] step 4500/5187 | tok= 73.7M | 1547.2s (  47652 tok/s) | wloss=1.9657
+  [stageB_ablate_no_coincidence_s42 F2-POL] step 5000/5187 | tok= 81.9M | 1720.1s (  47624 tok/s) | wloss=1.8491
+  [stageB_ablate_no_coincidence_s42 F2-POL] step 5187/5187 | tok= 85.0M | 1784.3s (  47628 tok/s) | wloss=2.0882
+  >>> [SEALED stageB_ablate_no_coincidence_s42] wiki_test=1.2277 | MN_sum=43.35% | MN_qa=36.06% | upd=84.0% | d1024=5.0% | eval=72.9s
+
+=== [stageB_ablate_no_ampa_nmda_s42] variant=ablate_no_ampa_nmda seed=42 | params=25,527,928 | dendron=6 kv=2 | F1=3662 (60.0M) + F2=1525 (25.0M) ===
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step    1/5187 | tok=  0.0M |    0.4s (  46630 tok/s) | wloss=7.7997
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step  500/5187 | tok=  8.2M |  179.6s (  45613 tok/s) | wloss=3.0232
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 1000/5187 | tok= 16.4M |  359.4s (  45592 tok/s) | wloss=2.5195
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 1500/5187 | tok= 24.6M |  539.0s (  45599 tok/s) | wloss=2.3770
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 2000/5187 | tok= 32.8M |  718.4s (  45612 tok/s) | wloss=2.2504
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 2500/5187 | tok= 41.0M |  897.9s (  45618 tok/s) | wloss=2.1815
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 3000/5187 | tok= 49.2M | 1077.4s (  45622 tok/s) | wloss=2.0983
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 3500/5187 | tok= 57.3M | 1256.9s (  45622 tok/s) | wloss=2.0447
+  [stageB_ablate_no_ampa_nmda_s42 F1-ES] step 3662/5187 | tok= 60.0M | 1315.2s (  45620 tok/s) | wloss=2.1200
+  [stageB_ablate_no_ampa_nmda_s42 F2-MID] step 4000/5187 | tok= 65.5M | 1437.2s (  45599 tok/s) | wloss=1.8046
+  [stageB_ablate_no_ampa_nmda_s42 F2-MID] step 4500/5187 | tok= 73.7M | 1617.7s (  45575 tok/s) | wloss=1.9676
+  [stageB_ablate_no_ampa_nmda_s42 F2-POL] step 5000/5187 | tok= 81.9M | 1798.6s (  45548 tok/s) | wloss=1.8546
+  [stageB_ablate_no_ampa_nmda_s42 F2-POL] step 5187/5187 | tok= 85.0M | 1865.9s (  45547 tok/s) | wloss=2.0932
+  >>> [SEALED stageB_ablate_no_ampa_nmda_s42] wiki_test=1.2259 | MN_sum=45.14% | MN_qa=43.85% | upd=50.0% | d1024=9.6% | eval=79.3s
+
+[ALL TMLR HARDENING STAGES COMPLETE] Master ledger saved to /workspace/tmlr_out/resultados_tmlr_hardening.json
