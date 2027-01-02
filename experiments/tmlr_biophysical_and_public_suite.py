@@ -134,6 +134,8 @@ def build_25m_variant(
     m = GlyptonDualBackboneV2(cfg).to(device)
     scale = 1.0 / math.sqrt(2.0 * cfg.n_layers)
     with torch.no_grad():
+        # Standard GPT-2 embedding scale (critical for tied lm_head so initial loss ~= ln(50257) = 10.82, not >25!)
+        nn.init.normal_(m.embed.weight, mean=0.0, std=0.02)
         for lay in m.layers:
             lay.w_o.weight.mul_(scale)
             lay.w_d.weight.mul_(scale)
@@ -181,6 +183,8 @@ def build_english_gpt2_variant(
     m = GlyptonDualBackboneV2(cfg).to(device)
     scale = 1.0 / math.sqrt(2.0 * cfg.n_layers)
     with torch.no_grad():
+        # Standard GPT-2 embedding scale (critical for tied lm_head so initial loss ~= ln(50257) = 10.82, not >25!)
+        nn.init.normal_(m.embed.weight, mean=0.0, std=0.02)
         for lay in m.layers:
             lay.w_o.weight.mul_(scale)
             lay.w_d.weight.mul_(scale)
@@ -838,11 +842,12 @@ def run_stage_d_public_english(
                 loss.backward()
                 acc_loss += float(ce_loss.detach().item()) / grad_accum
 
-            if (not math.isfinite(acc_loss)) or acc_loss > 15.0:
+            if (not math.isfinite(acc_loss)) or acc_loss > 25.0:
                 opt.zero_grad()
                 model.load_state_dict({k: v.to(device=device, dtype=torch.float32) for k, v in last_good_sd.items()}, strict=True)
                 rollbacks += 1
                 lr_scale = max(0.25, lr_scale * 0.7)
+                print(f"  [EN-ROLLBACK {variant} step={step}] loss={acc_loss:.3f} lr_scale={lr_scale:.2f}", flush=True)
                 continue
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
